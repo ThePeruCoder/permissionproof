@@ -1,0 +1,932 @@
+[
+  {
+    "title": "Open the dashboard at localhost",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "typescript",
+      "dashboard",
+      "authorization"
+    ],
+    "body": "The dashboard answers at `http://127.0.0.1:4173/`, but `http://localhost:4173/` gives an empty 404 page. Many people type `localhost` by habit. The check exists for a good reason: it stops other websites from reading the page through a false address.\n\n**Where to look**\n\n- `packages/dashboard/index.ts`\n- `tests/integrations.test.mjs`\n\n**Done when**\n\n- [ ] `localhost` with the right port works\n- [ ] Any other host name is still refused\n- [ ] `/?x=1` opens the page too, and other paths give a short text instead of an empty page\n- [ ] Tests cover the allowed and refused names\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Require a minimum coverage",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "cli",
+      "ci",
+      "typescript",
+      "authorization"
+    ],
+    "body": "Every selected check without an observation makes the result incomplete. A team that starts with a large contract gets exit code 3 for months.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `packages/core/index.ts`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] A lowest coverage can be given\n- [ ] A mismatch still fails, whatever the coverage is\n- [ ] The report shows the goal and the current value\n- [ ] Tests cover each exit code\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Use another port when 4173 is busy",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "dashboard",
+      "error-messages",
+      "typescript"
+    ],
+    "body": "If the port is used by another program, the message is `Dashboard could not open its local port`. It names neither the port nor a solution.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `tests/core.test.mjs`\n\n**Done when**\n\n- [ ] The message names the port and the option `--port`\n- [ ] Without `--port`, the next free one is used\n- [ ] A port that was chosen by the user is never changed\n- [ ] Tests cover both cases\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Test Firebase Storage rules in the example",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "firebase",
+      "security",
+      "testing",
+      "javascript",
+      "typescript"
+    ],
+    "body": "The Firebase example covers Firestore only. Storage rules decide who may open uploaded files, and mistakes there are common. `discover` already finds `storage.rules`, and the roadmap lists Storage as a next step.\n\n**Where to look**\n\n- `examples/firestore/run.mjs`\n- `examples/firestore/test.mjs`\n- `packages/discovery/index.ts`\n- `docs/release-checklist.md`\n\n**Done when**\n\n- [ ] An owner can read a file, and a guest and another user cannot\n- [ ] An upload into the folder of someone else is refused, and the test looks whether a file was really written\n- [ ] A version with a wrong rule makes one check fail\n- [ ] It runs with the official emulator in CI\n- [ ] Only made-up data is used\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add an example for Laravel",
+    "labels": [
+      "help wanted",
+      "documentation",
+      "php",
+      "examples",
+      "api",
+      "typescript"
+    ],
+    "body": "Laravel has policies for the same idea: who may do what. PHP developers cannot use the helpers, but the evidence is only a JSON file.\n\n**Where to look**\n\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] The tests of a small app write the evidence file\n- [ ] It explains how to get the policy digest\n- [ ] The steps work on a new computer\n- [ ] A wrong policy makes it fail\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Compare staging with production",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "cli",
+      "typescript",
+      "authorization",
+      "security"
+    ],
+    "body": "`compare` refuses two runs with different environments. But the question \"does production behave like staging?\" is a common one.\n\n**Where to look**\n\n- `packages/core/index.ts`\n- `packages/cli/index.ts`\n- `tests/core.test.mjs`\n\n**Done when**\n\n- [ ] An option allows different environments\n- [ ] The result shows checks that differ\n- [ ] Different projects are still refused\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Mark failed checks in a pull request",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "github-actions",
+      "ci",
+      "typescript",
+      "authorization"
+    ],
+    "body": "The action writes a summary, but the pull request itself shows only a red cross. GitHub can show messages next to the files.\n\n**Where to look**\n\n- `scripts/action.ts`\n- `action.yml`\n\n**Done when**\n\n- [ ] Each failed check becomes an annotation\n- [ ] It points to the requirement in the contract if possible\n- [ ] There is a limit, because GitHub shows only some of them\n- [ ] The built action file is updated, and a test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Explain how to connect AI tools",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "documentation",
+      "mcp",
+      "ai",
+      "no code",
+      "typescript"
+    ],
+    "body": "The guide has one line for MCP. Each AI tool has its own settings file.\n\n**Where to look**\n\n- `docs/guide.md`\n- `README.md`\n\n**Done when**\n\n- [ ] There are short steps for at least three tools\n- [ ] Each was tried, with the date and version\n- [ ] It shows a useful question for each of the four functions\n- [ ] It says which data leaves the computer\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Write real YAML when init creates a .yml file",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "typescript",
+      "yaml",
+      "cli"
+    ],
+    "body": "`permissionproof init --out permissionproof.yml` writes JSON into a file that ends with `.yml`. This is allowed, but nobody would write YAML like that, and it cannot hold comments that explain the fields.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] A file that ends with `.yml` or `.yaml` holds normal YAML\n- [ ] Short comments explain each part of the contract\n- [ ] The file passes `permissionproof validate`\n- [ ] A `.json` file is the same as today\n- [ ] A test covers both\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Reject old evidence",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "security",
+      "cli",
+      "typescript",
+      "authorization"
+    ],
+    "body": "Evidence has a time, but nobody checks it. A file from last year can still give a green result for the same contract.\n\n**Where to look**\n\n- `packages/core/index.ts`\n- `packages/cli/index.ts`\n- `scripts/action.ts`\n\n**Done when**\n\n- [ ] A greatest age can be given\n- [ ] The message shows how old the evidence is\n- [ ] A time in the future is refused, with a small tolerance\n- [ ] Tests use a fixed time\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Show the matrix by role and action",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "dashboard",
+      "visualization",
+      "ux",
+      "typescript"
+    ],
+    "body": "The section is called **Permission matrix**, but it is a list of checks. A real matrix, with roles on one side and actions on the other, shows the state of an app in one look.\n\n**Where to look**\n\n- `packages/dashboard/index.ts`\n- `packages/dashboard/static/style.css`\n\n**Done when**\n\n- [ ] The page can show both forms\n- [ ] A cell shows allow, deny, failed or not tested, not only by color\n- [ ] It works on a phone and with the keyboard\n- [ ] The strict security rules of the page stay\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find more technologies with discover",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "typescript",
+      "discovery",
+      "python"
+    ],
+    "body": "`discover` does not see Python projects that use `pyproject.toml`, OpenAPI files that end with `.yml`, or common packages such as `fastify`, `@nestjs/core`, `@prisma/client`, `drizzle-orm`, `svelte` and `mongoose`.\n\n**Where to look**\n\n- `packages/discovery/index.ts`\n- `tests/integrations.test.mjs`\n\n**Done when**\n\n- [ ] The files and packages above are found\n- [ ] `pyproject.toml` is read without running any code\n- [ ] A package name inside a comment is not reported\n- [ ] The names are added to the two lists at the top of the file where possible\n- [ ] Tests cover each new file type\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add an example for Spring Boot",
+    "labels": [
+      "help wanted",
+      "documentation",
+      "java",
+      "examples",
+      "api",
+      "typescript"
+    ],
+    "body": "Many company systems use Java. An example shows that the tool does not depend on a language.\n\n**Where to look**\n\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] The tests of a small app write the evidence file\n- [ ] One rule covers an owner and one covers another tenant\n- [ ] The steps work on a new computer\n- [ ] A wrong rule makes it fail\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Show which rules changed between two runs",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "cli",
+      "reporting",
+      "typescript",
+      "authorization"
+    ],
+    "body": "If a rule is changed from deny to allow between two runs, `compare` does not say so. The old failure only becomes `unverified`.\n\n**Where to look**\n\n- `packages/core/index.ts`\n- `packages/dashboard/index.ts`\n- `tests/core.test.mjs`\n\n**Done when**\n\n- [ ] Added, removed and changed requirements are listed\n- [ ] A rule that became weaker is easy to see\n- [ ] Contracts that did not change give the same result as today\n- [ ] Tests cover each case\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Return the results of the action to later steps",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "github-actions",
+      "ci",
+      "typescript"
+    ],
+    "body": "A workflow may want to post a message with the number of failed checks. The action has no outputs.\n\n**Where to look**\n\n- `scripts/action.ts`\n- `action.yml`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] The numbers of passed, failed and undecided checks are outputs\n- [ ] They are set also when the action fails\n- [ ] The guide has an example\n- [ ] The built action file is updated\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add snippets to the VS Code extension",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "vscode",
+      "json",
+      "typescript"
+    ],
+    "body": "A new requirement has nine fields.\n\n**Where to look**\n\n- `integrations/vscode/package.json`\n- `integrations/vscode/README.md`\n\n**Done when**\n\n- [ ] There are snippets for a requirement, an identity and a whole contract\n- [ ] Allowed values are offered in the right places\n- [ ] The extension still runs no code\n- [ ] The README lists them\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Read output correctly on Windows in the Python package",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "python",
+      "windows",
+      "typescript"
+    ],
+    "body": "The command writes UTF-8, but the Python package reads it with the default encoding of the system. On many Windows computers this is not UTF-8, so the `·` in a Markdown report turns into other characters.\n\n**Where to look**\n\n- `integrations/python/permissionproof.py`\n- `scripts/python-smoke.py`\n\n**Done when**\n\n- [ ] The output is read as UTF-8 on every system\n- [ ] A test with a character outside ASCII runs in CI on Windows\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Create a test outline from the contract",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "testing",
+      "cli",
+      "typescript",
+      "authorization"
+    ],
+    "body": "After writing a contract, you have to write one test for each requirement and layer. It is easy to forget one.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] A command writes a test file with one empty test for each check\n- [ ] Empty tests report `skipped`, never `passed`\n- [ ] An existing file is not replaced\n- [ ] The outline works with the test runner of Node.js\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Filter the dashboard by role and resource",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "dashboard",
+      "frontend",
+      "typescript"
+    ],
+    "body": "Checks can be filtered by layer and result. To see everything about guests, you have to use the search, which also finds other words.\n\n**Where to look**\n\n- `packages/dashboard/index.ts`\n- `packages/dashboard/static/ui.js`\n\n**Done when**\n\n- [ ] There are filters for role and resource\n- [ ] All filters work together, and one button clears them\n- [ ] The number of shown checks is right\n- [ ] The browser test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Remember the theme and filters of the dashboard",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "dashboard",
+      "frontend",
+      "javascript",
+      "typescript"
+    ],
+    "body": "When you reload the dashboard, the filters are empty and the theme is back to the one of the system. You also cannot send a colleague a report that opens with the failed checks only.\n\n**Where to look**\n\n- `packages/dashboard/static/ui.js`\n- `packages/dashboard/index.ts`\n- `scripts/browser.mjs`\n\n**Done when**\n\n- [ ] The filters are kept in the part of the address after `#`, so that reloading keeps them\n- [ ] The theme is remembered where the browser allows it, and nothing breaks where it does not\n- [ ] The links to **Findings** and **Permission matrix** still work\n- [ ] It works in a saved HTML file without a network\n- [ ] The browser test covers a reload\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Print the policy digest",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "cli",
+      "api",
+      "typescript"
+    ],
+    "body": "Tests in another language have to write the digest of the contract into the evidence. There is no command that prints it, and calculating it by hand is difficult.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `docs/guide.md`\n- `tests/core.test.mjs`\n\n**Done when**\n\n- [ ] A command prints only the digest\n- [ ] It works for JSON and YAML and gives the same value for the same content\n- [ ] The guide shows how to use it in a script\n- [ ] A test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Choose the text of the badge",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "reporting",
+      "typescript",
+      "authorization"
+    ],
+    "body": "The SVG badge always says `PermissionProof`. A project with two contracts gets two badges that look the same, and the color is the same for passed and failed.\n\n**Where to look**\n\n- `packages/reporting/index.ts`\n- `packages/cli/index.ts`\n\n**Done when**\n\n- [ ] A label can be given\n- [ ] The width fits the text\n- [ ] Passed, failed and incomplete can be told apart, not only by color\n- [ ] Text is escaped, and a test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Use PermissionProof in GitLab and other CI systems",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "documentation",
+      "gitlab",
+      "ci",
+      "typescript"
+    ],
+    "body": "The guide explains only GitHub Actions. The command line works everywhere, and the JUnit report fits GitLab.\n\n**Where to look**\n\n- `docs/guide.md`\n- `README.md`\n\n**Done when**\n\n- [ ] A short example for GitLab shows the results in a merge request\n- [ ] It explains the exit codes in a pipeline\n- [ ] Versions are fixed\n- [ ] The example was run\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Describe the evidence file with a schema",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "json",
+      "api",
+      "documentation",
+      "typescript"
+    ],
+    "body": "There is a schema for the contract, but not for evidence and saved runs. Developers in other languages learn the format by trial and error.\n\n**Where to look**\n\n- `packages/config/schema.json`\n- `packages/core/index.ts`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] There are schemas for both files, and they are part of the package\n- [ ] A test checks that the program and the schema accept the same files\n- [ ] Each field is explained\n- [ ] The guide links to them\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Sort and filter the dashboard by severity",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "typescript",
+      "dashboard",
+      "frontend",
+      "javascript"
+    ],
+    "body": "The table can be filtered by layer and result, and sorted by the name of the requirement. In a large report you want to see the critical failures first, but the table does not show the severity at all.\n\n**Where to look**\n\n- `packages/dashboard/index.ts`\n- `packages/dashboard/static/ui.js`\n- `packages/dashboard/static/style.css`\n- `scripts/browser.mjs`\n\n**Done when**\n\n- [ ] The table shows the severity of each check\n- [ ] It can be filtered by severity and sorted by severity and result\n- [ ] The sort order is announced to screen readers\n- [ ] It works with the keyboard and on a phone\n- [ ] The browser test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Propose requirements from an OpenAPI file",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "api",
+      "openapi",
+      "cli",
+      "typescript"
+    ],
+    "body": "`discover` finds an OpenAPI file, but does not read it. The file already lists all paths and methods.\n\n**Where to look**\n\n- `packages/discovery/index.ts`\n- `packages/cli/index.ts`\n\n**Done when**\n\n- [ ] A draft with resources and actions is made\n- [ ] Who is allowed is never guessed, and is marked as open\n- [ ] Only local files are read\n- [ ] Tests cover a small file\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Show the reason in the table of the dashboard",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "dashboard",
+      "ux",
+      "typescript"
+    ],
+    "body": "A row that says `inconclusive` does not explain why. The reason is only in the exported JSON.\n\n**Where to look**\n\n- `packages/dashboard/index.ts`\n- `packages/dashboard/static/style.css`\n\n**Done when**\n\n- [ ] Each row that did not pass shows its reason\n- [ ] Passed rows stay short\n- [ ] It is readable on a small screen\n- [ ] The page test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Keep the version number in one place",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "typescript",
+      "maintenance",
+      "authorization"
+    ],
+    "body": "The version `0.1.0-dev.1` is written by hand in the command line, in the MCP server and in `package.json`. If one is forgotten in the next release, `permissionproof version` shows the wrong number, and bug reports become misleading.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `integrations/mcp/index.ts`\n- `package.json`\n- `scripts/build.mjs`\n\n**Done when**\n\n- [ ] `version` and the MCP server use the number from `package.json`\n- [ ] It works in the npm package, in the Docker image and from source\n- [ ] A test compares the three\n- [ ] `server.json` is checked by the same test\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Build evidence from Python",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "python",
+      "api",
+      "typescript",
+      "authorization"
+    ],
+    "body": "The Python package can check evidence, but not create it. Each project has to write the envelope with digest, time and commit.\n\n**Where to look**\n\n- `integrations/python/permissionproof.py`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] A small class collects observations and writes the file\n- [ ] Wrong values are refused at once\n- [ ] No package is added\n- [ ] Tests check the result with the real command line\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Allow more layers than frontend, API and database",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "contract",
+      "typescript",
+      "authorization",
+      "security"
+    ],
+    "body": "File storage, background jobs and search have their own rules in many apps. The contract knows only three layers.\n\n**Where to look**\n\n- `packages/config/schema.json`\n- `packages/config/index.ts`\n- `packages/core/index.ts`\n\n**Done when**\n\n- [ ] The new layers are chosen with a reason\n- [ ] Old contracts and saved runs stay valid\n- [ ] Advice, reports and the dashboard know them\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Describe a requirement in words",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "contract",
+      "documentation",
+      "typescript",
+      "authorization"
+    ],
+    "body": "A requirement has an ID such as `owner-read`, but no place to say why it exists. A new developer cannot ask the contract.\n\n**Where to look**\n\n- `packages/config/schema.json`\n- `packages/config/index.ts`\n- `packages/dashboard/index.ts`\n\n**Done when**\n\n- [ ] An optional text can explain a requirement\n- [ ] It is shown in the dashboard, the HTML report and `explain`\n- [ ] It is explained how a changed text affects the policy digest\n- [ ] Old contracts stay valid\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Read evidence from standard input",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "cli",
+      "typescript",
+      "authorization"
+    ],
+    "body": "A test program could send its result directly to PermissionProof. Today it must write a file.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `packages/config/index.ts`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] `--evidence -` reads from standard input\n- [ ] The size limit still works\n- [ ] The message is clear if nothing arrives\n- [ ] A test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Choose which actor or requirement to test",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "typescript",
+      "cli",
+      "authorization"
+    ],
+    "body": "`test` can be limited to a role, a resource or a layer. While you repair one rule, you would like to see only that rule, for example with `--id owner-read` or `--actor alice`.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `packages/core/index.ts`\n- `tests/core.test.mjs`\n\n**Done when**\n\n- [ ] `--id` and `--actor` work with `test`, alone and together with the other filters\n- [ ] A name that is not in the contract gives a clear message and not an empty result\n- [ ] The help text and the guide list them\n- [ ] Tests cover them\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Collect evidence with Playwright",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "playwright",
+      "frontend",
+      "testing",
+      "typescript"
+    ],
+    "body": "Many teams already test their pages with Playwright. There is no example of how to turn such a test into evidence for the `frontend` layer.\n\n**Where to look**\n\n- `packages/adapters/index.ts`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] A small helper records if something is visible for an actor\n- [ ] It checks that the test data really exists\n- [ ] The guide has a complete example\n- [ ] It runs in the browser tests of this project\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Link to one check in the dashboard",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "dashboard",
+      "frontend",
+      "typescript",
+      "authorization"
+    ],
+    "body": "To talk about a finding, people write the ID in a chat. A link that opens the page at this check would be easier.\n\n**Where to look**\n\n- `packages/dashboard/index.ts`\n- `packages/dashboard/static/ui.js`\n\n**Done when**\n\n- [ ] Each check has its own address\n- [ ] Opening it scrolls to the check and marks it\n- [ ] It works in a saved HTML report\n- [ ] Filters do not hide the linked check\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Make --ci and --no-color work, or remove them",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "cli",
+      "ci",
+      "typescript"
+    ],
+    "body": "The command line accepts `--ci` and `--no-color`, but both do nothing. A user believes that something has changed.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] Each option does what its name says, or is no longer accepted\n- [ ] The guide and the help text agree with the program\n- [ ] A test covers them\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Record evidence with pytest",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "python",
+      "pytest",
+      "testing",
+      "typescript"
+    ],
+    "body": "With a small plugin, a normal pytest test could name the requirement it checks, and the evidence file would be written at the end.\n\n**Where to look**\n\n- `integrations/python/permissionproof.py`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] A marker or fixture connects a test with a requirement and a layer\n- [ ] A test that crashes is never counted as passed\n- [ ] It works when tests run in parallel, or says that it does not\n- [ ] The guide has an example\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add a relation for people in the same team",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "contract",
+      "typescript",
+      "authorization",
+      "security"
+    ],
+    "body": "An actor can own something, or be a peer. Something that was shared with a person, or belongs to their team, has no word of its own.\n\n**Where to look**\n\n- `packages/config/schema.json`\n- `packages/config/index.ts`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] New relations for shared and team access are proposed with examples\n- [ ] The guide explains the difference to `peer`\n- [ ] Old contracts stay valid\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Link a requirement to a ticket or document",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "contract",
+      "typescript",
+      "authorization",
+      "security"
+    ],
+    "body": "Rules often come from a ticket, a law or a customer. The link is lost once the contract is written.\n\n**Where to look**\n\n- `packages/config/schema.json`\n- `packages/config/index.ts`\n- `packages/dashboard/index.ts`\n\n**Done when**\n\n- [ ] An optional web address can be added\n- [ ] Only `https` addresses are allowed\n- [ ] Reports show the link safely\n- [ ] Tests cover a wrong address\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Say which file init has created",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "cli",
+      "ux",
+      "typescript"
+    ],
+    "body": "`permissionproof init` answers `Created policy template.` without the name or the next step.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `tests/core.test.mjs`\n\n**Done when**\n\n- [ ] The name of the file is shown\n- [ ] The next two commands are shown\n- [ ] If the file exists, the message names it\n- [ ] A test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Suggest the right name after a typing mistake",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "typescript",
+      "cli",
+      "error-messages"
+    ],
+    "body": "`explain --id owner-raed` answers `Unknown requirement`. `tets` answers `Unknown command`. In both cases the right name is easy to find.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n\n**Done when**\n\n- [ ] An unknown requirement, command, layer, format or severity suggests the closest names\n- [ ] If nothing is close, the allowed values are listed, up to a sensible number\n- [ ] No new package is needed\n- [ ] Tests cover a close and a distant name\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Read GraphQL answers correctly",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "graphql",
+      "api",
+      "typescript",
+      "authorization"
+    ],
+    "body": "`restRead` looks at the status code. GraphQL usually answers with 200 and puts a refused access into `errors`.\n\n**Where to look**\n\n- `packages/adapters/index.ts`\n- `tests/integrations.test.mjs`\n\n**Done when**\n\n- [ ] A helper handles data, errors and a mix of both\n- [ ] A server error is not counted as a refusal\n- [ ] A test covers a refused field next to a public one\n- [ ] The GraphQL example uses it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Export the filtered rows as CSV",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "dashboard",
+      "csv",
+      "frontend",
+      "typescript"
+    ],
+    "body": "**Export JSON** always saves the full report. A manager may want the open points as a table.\n\n**Where to look**\n\n- `packages/dashboard/static/ui.js`\n- `packages/dashboard/index.ts`\n\n**Done when**\n\n- [ ] The visible rows can be saved as CSV\n- [ ] Values that a spreadsheet could read as a formula are safe\n- [ ] The file name has the name of the project\n- [ ] The browser test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add colors to the terminal report",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "cli",
+      "reporting",
+      "typescript"
+    ],
+    "body": "Failed and undecided checks look the same in the terminal.\n\n**Where to look**\n\n- `packages/reporting/index.ts`\n- `packages/cli/index.ts`\n\n**Done when**\n\n- [ ] Colors are used only in a terminal, and never in a file\n- [ ] `NO_COLOR` turns them off\n- [ ] The words `FAILED` and `PASSED` stay, so that color is not the only sign\n- [ ] Tests cover both forms\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Record evidence with Vitest and Jest",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "testing",
+      "javascript",
+      "api",
+      "typescript"
+    ],
+    "body": "Most JavaScript projects use Vitest or Jest. They need the same few lines to collect observations and write the file.\n\n**Where to look**\n\n- `packages/adapters/index.ts`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] A helper works with both, without depending on them\n- [ ] Observations from several files are put together\n- [ ] A test that crashes is never counted as passed\n- [ ] There is a small example for each\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Explain the difference to OPA and Cedar",
+    "labels": [
+      "help wanted",
+      "documentation",
+      "no code",
+      "typescript",
+      "authorization",
+      "security"
+    ],
+    "body": "People who know tools such as Open Policy Agent, Cedar or OpenFGA ask if this one replaces them. It does not: those tools decide, and this one checks the result.\n\n**Where to look**\n\n- `README.md`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] A short text or table explains the difference\n- [ ] It shows how they can be used together\n- [ ] All facts have a link to the documentation\n- [ ] The text is fair\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Write one rule for several actors",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "contract",
+      "typescript",
+      "authorization",
+      "security"
+    ],
+    "body": "A rule such as \"guests, customers and support may not delete an order\" needs three nearly equal entries.\n\n**Where to look**\n\n- `packages/config/index.ts`\n- `packages/config/schema.json`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] One entry can name several actors\n- [ ] Each actor still gets its own row and its own ID in the report\n- [ ] Two entries can never get the same ID\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Ask for roles and resources in init",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "cli",
+      "onboarding",
+      "typescript",
+      "authorization"
+    ],
+    "body": "`init` asks only for the name of the project and then copies the rules of the example shop. Users have to delete them and start again.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `examples/shop/index.ts`\n\n**Done when**\n\n- [ ] It asks for roles, resources and actions\n- [ ] It writes valid rules that are marked as not reviewed\n- [ ] `--yes` works as today\n- [ ] Tests cover a short dialog\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Show help for a single command",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "typescript",
+      "cli",
+      "documentation"
+    ],
+    "body": "The help says `Use --help on any command`, but `permissionproof report --help` prints the same general text as `permissionproof --help`. The options of `report` and its eight formats have to be searched in it.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n\n**Done when**\n\n- [ ] `--help` after a command shows only its options, their values and one example\n- [ ] `permissionproof help report` does the same\n- [ ] The general help stays short\n- [ ] A test checks that every command has its own help\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check rights of a PostgreSQL role",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "postgresql",
+      "database",
+      "typescript",
+      "authorization"
+    ],
+    "body": "The example for PostgreSQL has all its code in one test. Each project has to write the same parts again.\n\n**Where to look**\n\n- `packages/adapters/index.ts`\n- `examples/postgresql/test.mjs`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] A helper runs a query as a role and returns an observation\n- [ ] It works with any database client\n- [ ] Changes are rolled back, and it is checked that nothing stays\n- [ ] Row level security that silently returns nothing is handled\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Update the dashboard when the run changes",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "dashboard",
+      "ux",
+      "typescript",
+      "authorization"
+    ],
+    "body": "The dashboard reads the file once. After the next test run, it has to be stopped and started again.\n\n**Where to look**\n\n- `packages/dashboard/index.ts`\n- `packages/cli/index.ts`\n\n**Done when**\n\n- [ ] The page shows a new run by itself or offers to reload\n- [ ] An unfinished or broken file does not close the dashboard\n- [ ] Search and filters stay\n- [ ] The server still listens only on this computer\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Show who was tested in explain",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "cli",
+      "error-messages",
+      "typescript"
+    ],
+    "body": "`permissionproof explain` prints the ID, the layer, the result and advice. It leaves out the actor, the action and what was expected, so you still have to open the contract.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `tests/core.test.mjs`\n\n**Done when**\n\n- [ ] Actor, role, resource, action, expected and observed are shown\n- [ ] The text is easy to read, with one block for each layer\n- [ ] `--format json` is possible\n- [ ] A test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Change the time limit of the Python package",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "python",
+      "typescript",
+      "authorization"
+    ],
+    "body": "Each call stops after 60 seconds, and this cannot be changed. The error is a long Python traceback.\n\n**Where to look**\n\n- `integrations/python/permissionproof.py`\n\n**Done when**\n\n- [ ] A limit can be passed to each function\n- [ ] The message says what took too long\n- [ ] 60 seconds stay the default\n- [ ] A test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Explain the undecided results",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "documentation",
+      "no code",
+      "typescript",
+      "authorization"
+    ],
+    "body": "A check can be `skipped`, `unsupported`, `inconclusive` or an `infrastructure-error`. New users do not know which one to use, and why all of them keep the build from passing.\n\n**Where to look**\n\n- `docs/guide.md`\n- `README.md`\n\n**Done when**\n\n- [ ] Each word has one sentence and one example\n- [ ] A small table shows the exit code for each\n- [ ] It says what to do next in each case\n- [ ] The program uses the words in the same way\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Split a large contract into several files",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "contract",
+      "yaml",
+      "typescript",
+      "authorization"
+    ],
+    "body": "A contract may have up to 2,000 requirements, all in one file. Two teams that change it at the same time get conflicts.\n\n**Where to look**\n\n- `packages/config/index.ts`\n- `packages/cli/index.ts`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] A folder or a list of files can be used\n- [ ] Repeated IDs name both files\n- [ ] Only files inside the project can be read\n- [ ] The digest does not depend on the order of the files\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Start from a template for your kind of app",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "cli",
+      "examples",
+      "contract",
+      "typescript"
+    ],
+    "body": "A shop is not the best start for a blog, a school or an app with many companies.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `examples/shop/permissionproof.json`\n\n**Done when**\n\n- [ ] `init` can list and use at least three templates\n- [ ] Each explains its rules in a sentence\n- [ ] All are checked by a test\n- [ ] The shop stays the default\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Run on Node.js 22",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "typescript",
+      "nodejs",
+      "ci",
+      "authorization"
+    ],
+    "body": "PermissionProof needs Node.js 24.12, so it cannot be added to projects that still test with Node.js 22. The core only compares data and should not need anything from the newest version.\n\nThe first step is to find out what stops it.\n\n**Where to look**\n\n- `package.json`\n- `tsconfig.json`\n- `.github/workflows/ci.yml`\n- `packages/cli/index.ts`\n\n**Done when**\n\n- [ ] It is written down which parts need Node.js 24\n- [ ] The core, the command line and the reports run on Node.js 22, if this is possible without bad compromises\n- [ ] CI tests both versions\n- [ ] `engines`, `doctor`, the README and the guide agree\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add an example for Supabase",
+    "labels": [
+      "help wanted",
+      "documentation",
+      "supabase",
+      "database",
+      "examples",
+      "typescript"
+    ],
+    "body": "Supabase projects depend on row level security. A missing rule makes a table public, which is exactly what this tool can find.\n\n**Where to look**\n\n- `examples/postgresql/test.mjs`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] The example tests a table as owner, as another user and as a guest\n- [ ] It runs on the own computer\n- [ ] A wrong rule makes it fail\n- [ ] No real key is in the repository\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Show the progress over several runs",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "dashboard",
+      "visualization",
+      "typescript",
+      "authorization"
+    ],
+    "body": "The dashboard can compare two runs. A team wants to see if things get better over weeks.\n\n**Where to look**\n\n- `packages/dashboard/index.ts`\n- `packages/core/index.ts`\n- `packages/cli/index.ts`\n\n**Done when**\n\n- [ ] Several saved runs can be given\n- [ ] A small chart shows passed, failed and undecided checks\n- [ ] A table has the same numbers\n- [ ] Runs of another project are refused\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Give no advice for a check that passed",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "cli",
+      "typescript",
+      "authorization"
+    ],
+    "body": "For a passed check, `explain` says: `Collect an observation from the mapped component if evidence is incomplete.` Nothing is incomplete, so the user looks for a problem that does not exist.\n\n**Where to look**\n\n- `packages/core/index.ts`\n- `packages/cli/index.ts`\n- `tests/core.test.mjs`\n\n**Done when**\n\n- [ ] A passed check says that nothing has to be done\n- [ ] Skipped, unsupported and inconclusive checks each get fitting advice\n- [ ] The advice for failed checks stays the same\n- [ ] Tests cover each result\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add type information to the Python package",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "python",
+      "typing",
+      "typescript"
+    ],
+    "body": "Editors do not know what `evaluate` returns: an exit code and a report, in this order.\n\n**Where to look**\n\n- `integrations/python/permissionproof.py`\n\n**Done when**\n\n- [ ] All functions have types and a short text\n- [ ] The package holds the type marker\n- [ ] The report has a described form\n- [ ] The behavior does not change\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Correct the repository address in the package",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "npm",
+      "typescript",
+      "authorization"
+    ],
+    "body": "`package.json` names `Unique50101/permissionproof` as the repository, but the project is at `uniqueopensource/permissionproof`. npm shows the first address.\n\n**Where to look**\n\n- `package.json`\n- `integrations/vscode/package.json`\n\n**Done when**\n\n- [ ] All package files use the right address\n- [ ] Names that are registered elsewhere are checked before they are changed\n- [ ] The links on the package page work after the next release\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Accept a known problem until a date",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "contract",
+      "security",
+      "typescript",
+      "authorization"
+    ],
+    "body": "A team finds a mismatch that it can fix only next month. The only choices are a red build or `--fail-on` for everything.\n\n**Where to look**\n\n- `packages/config/schema.json`\n- `packages/core/index.ts`\n- `packages/reporting/index.ts`\n\n**Done when**\n\n- [ ] A known mismatch can be accepted with a reason and an end date\n- [ ] It is always visible in all reports\n- [ ] After the date it counts as failed again\n- [ ] Tests use a fixed day\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Print discover results as text",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "cli",
+      "discovery",
+      "typescript"
+    ],
+    "body": "`permissionproof discover` prints JSON, which is hard to read for a person.\n\n**Where to look**\n\n- `packages/discovery/index.ts`\n- `packages/cli/index.ts`\n\n**Done when**\n\n- [ ] A short list by technology is the result in a terminal\n- [ ] `--format json` gives the output of today\n- [ ] It names the next step, such as a fitting example\n- [ ] Scripts that use the JSON get a note about the change\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add an example for an Express API",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "documentation",
+      "express",
+      "javascript",
+      "testing",
+      "typescript"
+    ],
+    "body": "The guide explains how to collect evidence with the bundled shop, but most people have an Express or similar API. A small example with real requests would show them where to start.\n\n**Where to look**\n\n- `examples`\n- `docs/guide.md`\n- `packages/adapters/index.ts`\n\n**Done when**\n\n- [ ] The example has an owner, another customer and a guest who ask for the same order\n- [ ] Its tests write an evidence file, and `permissionproof test` passes\n- [ ] A small documented change makes one check fail\n- [ ] It runs in CI with one command\n- [ ] The guide links to it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add an example for Next.js",
+    "labels": [
+      "help wanted",
+      "documentation",
+      "nextjs",
+      "examples",
+      "frontend",
+      "typescript"
+    ],
+    "body": "In a Next.js app, the page, the API route and the database are in one project. It is a good case for all three layers.\n\n**Where to look**\n\n- `examples/shop/index.ts`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] A small app has one rule that is tested in all layers\n- [ ] One change in the code makes only one layer fail\n- [ ] It has its own steps and fixed versions\n- [ ] It runs in CI or has a script to run it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Print the report or save it as PDF",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "reporting",
+      "html",
+      "typescript"
+    ],
+    "body": "Auditors often want a PDF. Printed from the browser, buttons and search fields are on the paper, and closed findings stay closed.\n\n**Where to look**\n\n- `packages/dashboard/static/style.css`\n- `packages/dashboard/index.ts`\n\n**Done when**\n\n- [ ] Buttons and filters are not printed\n- [ ] All findings are open on paper\n- [ ] Rows are not cut between two pages\n- [ ] The dark theme prints with dark text on white\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add resource, action and reason to the CSV report",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "csv",
+      "reporting",
+      "typescript"
+    ],
+    "body": "The CSV file has no columns for the resource, the action, the relation and the reason. In a spreadsheet you cannot see why a check failed.\n\n**Where to look**\n\n- `packages/reporting/index.ts`\n- `tests/core.test.mjs`\n\n**Done when**\n\n- [ ] The new columns are at the end, so that old scripts keep working\n- [ ] Values that a spreadsheet could read as a formula are safe\n- [ ] The guide lists the columns\n- [ ] A test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Limit how much the MCP server returns",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "mcp",
+      "ai",
+      "typescript",
+      "authorization"
+    ],
+    "body": "`evaluate_evidence` returns the whole report with every row. With a large contract this fills the memory of the AI tool, although it needs only the failed rows.\n\n**Where to look**\n\n- `integrations/mcp/index.ts`\n- `tests/integrations.test.mjs`\n\n**Done when**\n\n- [ ] The tool can return only counts and failed rows\n- [ ] The full report is still possible\n- [ ] It says how many rows were left out\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Test the rules with random contracts",
+    "labels": [
+      "help wanted",
+      "testing",
+      "typescript",
+      "authorization",
+      "security",
+      "up-for-grabs"
+    ],
+    "body": "A wrong green result is the worst mistake this tool can make. The tests use examples that were chosen by hand.\n\n**Where to look**\n\n- `tests/core.test.mjs`\n- `packages/core/index.ts`\n\n**Done when**\n\n- [ ] Random contracts and observations are created with a fixed start value\n- [ ] Data that was visible although it should not be never passes\n- [ ] A missing observation never passes\n- [ ] The tests run in less than a minute\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Show what the contract does not cover",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "contract",
+      "cli",
+      "typescript",
+      "authorization"
+    ],
+    "body": "Nobody notices if the contract has no rule for guests deleting an order.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `packages/core/index.ts`\n- `tests/core.test.mjs`\n\n**Done when**\n\n- [ ] A command lists the pairs of role, resource and action without a requirement\n- [ ] Pairs that make no sense can be left out\n- [ ] It is information and not an error\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Open the dashboard in the browser",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "dashboard",
+      "cli",
+      "ux",
+      "typescript"
+    ],
+    "body": "After starting the dashboard, you have to copy the address.\n\n**Where to look**\n\n- `packages/cli/index.ts`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] An option opens the browser\n- [ ] It works on Windows, macOS and Linux\n- [ ] On a server without a screen, it only prints the address\n- [ ] No text from the report becomes part of a command\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add an example for a FastAPI app",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "documentation",
+      "python",
+      "fastapi",
+      "testing",
+      "typescript"
+    ],
+    "body": "There is a Python package, but no example that shows how a Python project creates evidence. FastAPI has a test client that needs no running server, so the example can be short.\n\n**Where to look**\n\n- `examples`\n- `integrations/python/permissionproof.py`\n- `integrations/python/README.md`\n\n**Done when**\n\n- [ ] A small app has at least one rule for the owner and one for a stranger\n- [ ] `pytest` runs the requests, writes the evidence and evaluates it with the Python package\n- [ ] The example says that the command line must be installed first\n- [ ] It runs in CI with one command\n- [ ] The Python README links to it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add an example for Django",
+    "labels": [
+      "help wanted",
+      "documentation",
+      "django",
+      "python",
+      "examples",
+      "typescript"
+    ],
+    "body": "The Python package can start the check, but there is no example for a real framework.\n\n**Where to look**\n\n- `integrations/python/permissionproof.py`\n- `docs/guide.md`\n\n**Done when**\n\n- [ ] A small app has an owner, another user and a guest\n- [ ] The tests of Django write the evidence\n- [ ] The steps work on a new computer\n- [ ] A wrong permission makes it fail\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Translate the dashboard and the HTML report",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "i18n",
+      "dashboard",
+      "typescript",
+      "authorization"
+    ],
+    "body": "The report is also read by people outside the development team.\n\n**Where to look**\n\n- `packages/dashboard/index.ts`\n- `packages/dashboard/static/ui.js`\n\n**Done when**\n\n- [ ] The language can be chosen when the report is made\n- [ ] IDs and names from the contract are not changed\n- [ ] One second language is complete, with the right `lang` in the page\n- [ ] A test notices a missing text\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Show severity and reason in the Markdown report",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "markdown",
+      "reporting",
+      "typescript"
+    ],
+    "body": "The table in a pull request comment shows that a check failed, but not how serious it is or why.\n\n**Where to look**\n\n- `packages/reporting/index.ts`\n- `tests/core.test.mjs`\n\n**Done when**\n\n- [ ] Failed checks come first, with severity and reason\n- [ ] Passed checks are folded or counted\n- [ ] Signs that would break the table are escaped\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Agree on the version of MCP",
+    "labels": [
+      "help wanted",
+      "bug",
+      "mcp",
+      "ai",
+      "typescript",
+      "authorization"
+    ],
+    "body": "The server always answers with the version `2025-06-18`, whatever the client asks for. The protocol says how both sides find a version they know.\n\n**Where to look**\n\n- `integrations/mcp/index.ts`\n- `tests/integrations.test.mjs`\n\n**Done when**\n\n- [ ] A version that the server knows is accepted\n- [ ] For another one, the server offers its newest\n- [ ] The list of versions is in one place\n- [ ] Tests cover both cases\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  }
+]
