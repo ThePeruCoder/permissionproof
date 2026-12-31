@@ -120,6 +120,35 @@ test("CLI commands operate on actual runs; exports retain semantics", async () =
 		rmSync(dir, { recursive: true, force: true });
 	}
 });
+test("the CLI and bundled Action accept one leading UTF-8 BOM", async (t) => {
+	const dir = mkdtempSync(join(tmpdir(), "pp-bom-"));
+	t.after(() => rmSync(dir, { recursive: true, force: true }));
+	const { config, evidence } = await runDemo("corrected");
+	const policy = join(dir, "policy.json");
+	const input = join(dir, "evidence.json");
+	const run = join(dir, "run.json");
+	writeFileSync(policy, JSON.stringify(config));
+	writeFileSync(input, "\uFEFF" + JSON.stringify(evidence));
+	writeFileSync(run, "\uFEFF" + JSON.stringify({ config, evidence }));
+	const check = () => invoke("test", "--config", policy, "--evidence", input);
+	const action = () =>
+		spawnSync(process.execPath, ["action/index.cjs"], {
+			env: {
+				...process.env,
+				GITHUB_WORKSPACE: dir,
+				GITHUB_SHA: "",
+				GITHUB_STEP_SUMMARY: "",
+				INPUT_CONFIG: "policy.json",
+				INPUT_EVIDENCE: "evidence.json",
+			},
+		});
+	assert.equal(check().status, 0);
+	assert.equal(invoke("report", "--run", run).status, 0);
+	assert.equal(action().status, 0);
+	writeFileSync(input, "\uFEFF{");
+	assert.equal(check().status, 2);
+	assert.equal(action().status, 2);
+});
 test("discovery ignores executable hooks and secret files", () => {
 	const dir = mkdtempSync(join(tmpdir(), "pp-scan-"));
 	try {
