@@ -125,36 +125,48 @@ function indexEvidence(config: Config, input: unknown) {
 			"commit",
 			"timestamp",
 			"entries",
-		]) ||
-		input.version !== 1 ||
-		input.policy !== digest(config) ||
-		!isId(input.run) ||
-		!(
-			input.commit === null ||
-			(typeof input.commit === "string" &&
-				/^[a-f0-9]{40}([a-f0-9]{24})?$/.test(input.commit))
-		) ||
+		])
+	)
+		throw Error("Invalid evidence envelope");
+	if (input.version !== 1) throw Error("Invalid evidence version");
+	if (input.policy !== digest(config))
+		throw Error("Evidence policy digest mismatch");
+	if (!isId(input.run)) throw Error("Invalid evidence run");
+	if (
+		input.commit !== null &&
+		(typeof input.commit !== "string" ||
+			!/^[a-f0-9]{40}([a-f0-9]{24})?$/.test(input.commit))
+	)
+		throw Error("Invalid evidence commit");
+	if (
 		typeof input.timestamp !== "string" ||
 		!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(input.timestamp) ||
-		!Number.isFinite(Date.parse(input.timestamp)) ||
-		!Array.isArray(input.entries) ||
-		input.entries.length > 6000
+		!Number.isFinite(Date.parse(input.timestamp))
 	)
-		throw Error("Invalid evidence envelope or policy digest");
+		throw Error("Invalid evidence timestamp");
+	if (!Array.isArray(input.entries) || input.entries.length > 6000)
+		throw Error("Invalid evidence entries");
 	const known = new Map(config.requirements.map((r) => [r.id, r]));
 	const result = new Map<string, Observation>();
-	for (const e of input.entries) {
-		if (
-			!record(e) ||
-			!keys(e, ["requirement", "layer", "observation"]) ||
-			!isId(e.requirement) ||
-			!isId(e.layer) ||
-			!Object.hasOwn(known.get(e.requirement)?.layers ?? {}, e.layer) ||
-			!isObservation(e.observation)
-		)
-			throw Error("Invalid or unmapped evidence entry");
+	const fields = ["requirement", "layer", "observation"];
+	for (const [index, e] of input.entries.entries()) {
+		const location = `Evidence entry ${index + 1}`;
+		if (!record(e)) throw Error(`${location}: Expected an object`);
+		if (!keys(e, fields)) {
+			const missing = fields.find((field) => !Object.hasOwn(e, field));
+			if (missing) throw Error(`${location}: Missing ${missing}`);
+			throw Error(`${location}: Unexpected field`);
+		}
+		if (!isId(e.requirement)) throw Error(`${location}: Invalid requirement`);
+		const requirement = known.get(e.requirement);
+		if (!requirement) throw Error(`${location}: Unknown requirement`);
+		if (!isId(e.layer) || !Object.hasOwn(requirement.layers, e.layer))
+			throw Error(`${location}: Unmapped layer`);
+		if (!isObservation(e.observation))
+			throw Error(`${location}: Invalid observation`);
 		const k = e.requirement + "/" + e.layer;
-		if (result.has(k)) throw Error("Duplicate evidence for a layer");
+		if (result.has(k))
+			throw Error(`${location}: Duplicate requirement and layer`);
 		result.set(k, e.observation);
 	}
 	return result;
