@@ -16,6 +16,37 @@ import { runDemo } from "../dist/examples/shop/index.js";
 import { format, formats } from "../dist/packages/reporting/index.js";
 import { discover } from "../dist/packages/discovery/index.js";
 import { restRead } from "../dist/packages/adapters/index.js";
+test("JUnit preserves decision details, escaping and skipped checks", async () => {
+	const { report } = await runDemo("regression");
+	const failed = report.rows.find((row) => row.status === "failed");
+	const xml = format(
+		{
+			...report,
+			selected: 2,
+			counts: { ...report.counts, skipped: 1 },
+			rows: [
+				{ ...failed, actor: 'A & <B> "C"' },
+				{ ...failed, id: "later", status: "skipped" },
+			],
+		},
+		"junit",
+	);
+	assert.ok(xml.includes('timestamp="' + report.timestamp + '"'));
+	assert.ok(xml.includes('time="' + report.durationMs / 1000 + '"'));
+	assert.match(xml, /Actor: A &amp; &lt;B&gt; &quot;C&quot;/);
+	for (const key of [
+		"resource",
+		"action",
+		"expected",
+		"observed",
+		"severity",
+	]) {
+		assert.ok(xml.includes(key.slice(1) + ": " + failed[key]), key);
+	}
+	assert.match(xml, /Advice: Review the handler/);
+	assert.match(xml, /<skipped message="skipped"\/>/);
+});
+
 const cli = resolve("dist/cli.js");
 const invoke = (...args) =>
 	spawnSync(process.execPath, [cli, ...args], {
