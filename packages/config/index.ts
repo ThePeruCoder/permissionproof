@@ -7,7 +7,16 @@ import {
 	lstatSync,
 } from "node:fs";
 import { Ajv } from "ajv";
-import { isAlias, isMap, isPair, parseDocument, visit } from "yaml";
+import {
+	LineCounter,
+	isAlias,
+	isMap,
+	isPair,
+	isScalar,
+	isSeq,
+	parseDocument,
+	visit,
+} from "yaml";
 import schema from "./schema.json" with { type: "json" };
 
 export type Layer = "frontend" | "api" | "database";
@@ -95,6 +104,23 @@ export function parseConfig(source: string): Config {
 			throw Error("Unsupported configuration structure");
 	});
 	return validate(doc.toJS({ maxAliasCount: 0 }));
+}
+/** 1-based line of each requirement in a YAML/JSON contract, keyed by ID. */
+export function requirementLines(source: string): Record<string, number> {
+	const lineCounter = new LineCounter();
+	const doc = parseDocument(source, { schema: "core", lineCounter });
+	const lines: Record<string, number> = {};
+	const list = doc.get("requirements", true);
+	for (const item of (isSeq(list) ? list.items : []) as unknown[])
+		if (isMap(item)) {
+			const pair = item.items.find(
+				(p) => isScalar(p.key) && p.key.value === "id",
+			);
+			const id = pair?.value;
+			if (isScalar(id) && isScalar(pair?.key) && pair.key.range)
+				lines[String(id.value)] = lineCounter.linePos(pair.key.range[0]).line;
+		}
+	return lines;
 }
 export function loadConfig(file: string) {
 	return parseConfig(boundedRead(file, 2_000_000));

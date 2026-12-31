@@ -10,7 +10,12 @@ export const formats = [
 	"csv",
 	"svg",
 ] as const;
-export function format(r: Report, kind: string): string {
+/** Where the contract lives, so SARIF can point at each requirement. */
+export interface Contract {
+	file: string;
+	lines: Record<string, number>;
+}
+export function format(r: Report, kind: string, contract?: Contract): string {
 	switch (kind) {
 		case "html":
 			return html(r);
@@ -105,6 +110,16 @@ export function format(r: Report, kind: string): string {
 											". " +
 											remediation(x),
 									},
+									...(contract && {
+										locations: [
+											{
+												physicalLocation: {
+													artifactLocation: { uri: contract.file },
+													region: { startLine: contract.lines[x.id] ?? 1 },
+												},
+											},
+										],
+									}),
 									partialFingerprints: {
 										permissionCheck: x.id + "/" + x.layer,
 									},
