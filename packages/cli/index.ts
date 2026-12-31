@@ -90,8 +90,17 @@ function output(file: string, content: string, exclusive = false) {
 		rmSync(temp, { force: true });
 	}
 }
+function readInput<T>(file: string, read: (path: string) => T): T {
+	try {
+		return read(file);
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code === "ENOENT")
+			throw Error("File not found: " + JSON.stringify(file));
+		throw error;
+	}
+}
 export function readRun(file: string) {
-	const data = JSON.parse(boundedRead(file));
+	const data = JSON.parse(readInput(file, boundedRead));
 	if (!data || typeof data !== "object") throw Error("Invalid run bundle");
 	return evaluate(validate(data.config), data.evidence);
 }
@@ -116,14 +125,20 @@ export async function main(argv: string[]) {
 		};
 		const emit = (value: string) =>
 			s("out") ? output(need("out"), value + "\n") : console.log(value);
-		const configPath = () =>
-			s("config") ??
-			[
+		const readConfig = () => {
+			const defaults = [
 				"permissionproof.yml",
 				"permissionproof.yaml",
 				"permissionproof.json",
-			].find(existsSync) ??
-			"permissionproof.yml";
+			];
+			const file = s("config") ?? defaults.find(existsSync);
+			if (file === undefined)
+				throw Error(
+					"Contract not found. Looked for " + defaults.join(", ") +
+					". Run permissionproof init to create one.",
+				);
+			return readInput(file, loadConfig);
+		};
 		if (command === "help" || command === "--help" || values.help) {
 			console.log(help);
 			return;
@@ -183,7 +198,7 @@ export async function main(argv: string[]) {
 				emit(JSON.stringify(discover(resolve(s("root") ?? ".")), null, 2));
 				return;
 			case "validate": {
-				const c = loadConfig(configPath());
+				const c = readConfig();
 				emit(
 					"Valid policy · " +
 						c.project +
@@ -206,11 +221,11 @@ export async function main(argv: string[]) {
 				const demo = variant
 					? await runDemo(variant, process.env.GITHUB_SHA ?? null)
 					: null;
-				const config = demo?.config ?? loadConfig(configPath());
+				const config = demo?.config ?? readConfig();
 				const evidence: Evidence =
 					demo?.evidence ??
 					(s("evidence")
-						? JSON.parse(boundedRead(need("evidence")))
+						? JSON.parse(readInput(need("evidence"), boundedRead))
 						: evidenceFor(config, []));
 				if (
 					s("layer") &&
