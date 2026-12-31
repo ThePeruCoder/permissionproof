@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { checkPostgres } from "../examples/postgresql/test.mjs";
 import { checkGraphQL } from "../examples/graphql/test.mjs";
-import { runDemo } from "../dist/examples/shop/index.js";
+import { demoConfig, runDemo } from "../dist/examples/shop/index.js";
 import { format, formats } from "../dist/packages/reporting/index.js";
 import { discover } from "../dist/packages/discovery/index.js";
 import { restRead } from "../dist/packages/adapters/index.js";
@@ -78,6 +78,31 @@ test("REST observation rejects ambiguous bodies and service faults", async () =>
 		(await run(Response.json({ code: "denied" }, { status: 403 }))).decision,
 		"deny",
 	);
+});
+test("missing inputs name only the supplied file or the default contracts", (t) => {
+	const dir = mkdtempSync(join(tmpdir(), "pp-missing-"));
+	t.after(() => rmSync(dir, { recursive: true, force: true }));
+	const missing = (...args) => {
+		const result = spawnSync(process.execPath, [cli, ...args], {
+			cwd: dir,
+			encoding: "utf8",
+		});
+		assert.equal(result.status, 2);
+		assert.match(result.stderr, /not found/i);
+		assert.ok(!result.stderr.includes(dir));
+		return result.stderr;
+	};
+	for (const cmd of ["test", "validate"]) {
+		const message = missing(cmd);
+		for (const ext of ["yml", "yaml", "json"])
+			assert.ok(message.includes("permissionproof." + ext));
+		assert.match(message, /permissionproof init/);
+	}
+	const args = ["test", "--config", "my policy.yml", "--evidence", "data.json"];
+	assert.match(missing(...args), /my policy\.yml/);
+	writeFileSync(join(dir, "my policy.yml"), JSON.stringify(demoConfig()));
+	assert.match(missing(...args), /data\.json/);
+	assert.match(missing("report", "--run", "old.json"), /old\.json/);
 });
 test("CLI commands operate on actual runs; exports retain semantics", async () => {
 	const dir = mkdtempSync(join(tmpdir(), "pp-"));
