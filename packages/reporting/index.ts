@@ -22,6 +22,10 @@ export function format(r: Report, kind: string): string {
 				esc(r.project) +
 				'" tests="' +
 				r.selected +
+				'" timestamp="' +
+				esc(r.timestamp) +
+				'" time="' +
+				r.durationMs / 1000 +
 				'" failures="' +
 				r.counts.failed +
 				'" errors="' +
@@ -40,7 +44,21 @@ export function format(r: Report, kind: string): string {
 							(x.status === "passed"
 								? ""
 								: x.status === "failed"
-									? '<failure message="' + esc(x.reason) + '"/>'
+									? '<failure message="' +
+										esc(x.reason) +
+										'">' +
+										esc(
+											[
+												"Actor: " + x.actor,
+												"Resource: " + x.resource,
+												"Action: " + x.action,
+												"Expected: " + x.expected,
+												"Observed: " + (x.observed ?? "unknown"),
+												"Severity: " + x.severity,
+												"Advice: " + remediation(x),
+											].join("\n"),
+										) +
+										"</failure>"
 									: x.status === "infrastructure-error"
 										? '<error message="Infrastructure error"/>'
 										: '<skipped message="' + x.status + '"/>') +
