@@ -115,6 +115,29 @@ test("REST observation rejects ambiguous bodies and service faults", async () =>
 		"deny",
 	);
 });
+test("REST 404 denial needs explicit consent and a known fixture", async () => {
+	const run = (body, fixturePresent = true, options) =>
+		restRead(
+			Response.json(body, { status: 404 }),
+			fixturePresent,
+			(b) => b?.id === "fixture",
+			(b) => b?.code === "hidden",
+			options,
+		);
+	const hidden = { code: "hidden" };
+	const optIn = { denyOn404: true };
+	assert.equal((await run(hidden)).kind, "inconclusive");
+	assert.equal((await run(hidden, false, optIn)).kind, "inconclusive");
+	assert.equal((await run({}, true, optIn)).kind, "inconclusive");
+	assert.deepEqual(await run(hidden, true, optIn), {
+		kind: "read",
+		fixturePresent: true,
+		visible: false,
+		decision: "deny",
+	});
+	const leaked = await run({ id: "fixture" }, true, optIn);
+	assert.equal(leaked.visible, true);
+});
 test("missing inputs name only the supplied file or the default contracts", (t) => {
 	const dir = mkdtempSync(join(tmpdir(), "pp-missing-"));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
