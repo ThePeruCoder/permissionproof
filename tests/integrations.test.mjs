@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { once } from "node:events";
+import { get } from "node:http";
 import {
 	mkdtempSync,
 	writeFileSync,
@@ -16,6 +18,40 @@ import { demoConfig, runDemo } from "../dist/examples/shop/index.js";
 import { format, formats } from "../dist/packages/reporting/index.js";
 import { discover } from "../dist/packages/discovery/index.js";
 import { restRead } from "../dist/packages/adapters/index.js";
+import { serveDashboard } from "../dist/packages/dashboard/index.js";
+
+test("dashboard accepts only local hosts at its own port and root path", async (t) => {
+	const server = serveDashboard("local report", 0);
+	t.after(() => server.close());
+	await once(server, "listening");
+	const { port } = server.address();
+	const local = `localhost:${port}`;
+	for (const [host, path, status] of [
+		[`127.0.0.1:${port}`, "/", 200],
+		[local, "/", 200],
+		[local, "/?x=1", 200],
+		[`127.0.0.1:${port}`, "/?x=1", 200],
+		[`localhost.example:${port}`, "/", 404],
+		["localhost", "/", 404],
+		[`localhost:${port - 1}`, "/", 404],
+		[local, "/other?x=1", 404],
+		[local, "//other", 404],
+	]) {
+		const req = get({ host: "127.0.0.1", port, path, headers: { Host: host } });
+		const [res] = await once(req, "response");
+		let body = "";
+		for await (const chunk of res) body += chunk;
+		assert.equal(res.statusCode, status, host + path);
+		if (status === 200) {
+			assert.equal(body, "local report");
+			assert.equal(res.headers["cache-control"], "no-store");
+		} else {
+			assert.match(res.headers["content-type"], /^text\/plain/);
+			assert.match(body, /not found/i);
+			assert.doesNotMatch(body, /local report/);
+		}
+	}
+});
 test("JUnit preserves decision details, escaping and skipped checks", async () => {
 	const { report } = await runDemo("regression");
 	const failed = report.rows.find((row) => row.status === "failed");
