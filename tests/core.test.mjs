@@ -65,6 +65,13 @@ test("policy errors collect duplicate IDs and unknown actors without naming them
 		},
 	);
 });
+test("oversized policies report only the requirement limit", () => {
+	const requirements = Array(2001).fill(pos);
+	assert.throws(
+		() => validate({ ...cfg, requirements }),
+		/^Error: Invalid policy at \/requirements: [^\n]*2000[^\n]*$/,
+	);
+});
 test("policy errors limit the number of diagnostics", () => {
 	const requirements = Array.from({ length: 15 }, (_, i) => ({
 		...pos,

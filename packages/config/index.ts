@@ -36,7 +36,8 @@ export interface Config {
 	identities: Record<string, Identity>;
 	requirements: Requirement[];
 }
-const check = new Ajv({ allErrors: true }).compile(schema);
+const check = new Ajv({ allErrors: false }).compile(schema);
+const checkAll = new Ajv({ allErrors: true }).compile(schema);
 export const isId = (value: unknown): value is string =>
 	typeof value === "string" && /^[a-z][a-z0-9-]{0,47}$/.test(value);
 const maxDiagnostics = 10;
@@ -76,7 +77,13 @@ function invalid(messages: string[], total: number) {
 
 export function validate(input: unknown): Config {
 	if (!check(input)) {
-		const errors = check.errors ?? [];
+		// Avoid pairwise uniqueItems comparisons beyond the schema limit.
+		const list = (input as Partial<Config> | null)?.requirements;
+		const oversized =
+			Array.isArray(list) &&
+			list.length > schema.properties.requirements.maxItems;
+		if (!oversized) checkAll(input);
+		const errors = (oversized ? check.errors : checkAll.errors) ?? [];
 		throw invalid(
 			errors
 				.slice(0, maxDiagnostics)
