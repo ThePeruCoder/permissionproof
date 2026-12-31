@@ -11,6 +11,7 @@ import {
 	rmSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
+import { stringify } from "yaml";
 import { join, resolve } from "node:path";
 import { checkPostgres } from "../examples/postgresql/test.mjs";
 import { checkGraphQL } from "../examples/graphql/test.mjs";
@@ -114,6 +115,29 @@ test("REST observation rejects ambiguous bodies and service faults", async () =>
 		(await run(Response.json({ code: "denied" }, { status: 403 }))).decision,
 		"deny",
 	);
+});
+test("REST 404 denial needs explicit consent and a known fixture", async () => {
+	const run = (body, fixturePresent = true, options) =>
+		restRead(
+			Response.json(body, { status: 404 }),
+			fixturePresent,
+			(b) => b?.id === "fixture",
+			(b) => b?.code === "hidden",
+			options,
+		);
+	const hidden = { code: "hidden" };
+	const optIn = { denyOn404: true };
+	assert.equal((await run(hidden)).kind, "inconclusive");
+	assert.equal((await run(hidden, false, optIn)).kind, "inconclusive");
+	assert.equal((await run({}, true, optIn)).kind, "inconclusive");
+	assert.deepEqual(await run(hidden, true, optIn), {
+		kind: "read",
+		fixturePresent: true,
+		visible: false,
+		decision: "deny",
+	});
+	const leaked = await run({ id: "fixture" }, true, optIn);
+	assert.equal(leaked.visible, true);
 });
 test("missing inputs name only the supplied file or the default contracts", (t) => {
 	const dir = mkdtempSync(join(tmpdir(), "pp-missing-"));
@@ -307,6 +331,46 @@ test("discovery ignores executable hooks and secret files", () => {
 		assert.ok(!JSON.stringify(scan).includes("private"));
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
+	}
+});
+test("SARIF results point at the line of the requirement", async () => {
+	const root = mkdtempSync(join(tmpdir(), "pp-sarif-"));
+	const dir = join(root, "my policies");
+	mkdirSync(dir);
+	mkdirSync(join(root, ".git"));
+	try {
+		const { config, evidence } = await runDemo("regression");
+		writeFileSync(join(dir, "ev.json"), JSON.stringify(evidence));
+		const files = {
+			"permissionproof.json": JSON.stringify(config, null, 2),
+			"permissionproof.yml": stringify(config),
+		};
+		for (const [file, text] of Object.entries(files)) {
+			writeFileSync(join(dir, file), text);
+			const run = spawnSync(
+				process.execPath,
+				[
+					cli,
+					"test",
+					"--config",
+					file,
+					"--evidence",
+					"ev.json",
+					"--format",
+					"sarif",
+				],
+				{ encoding: "utf8", cwd: dir },
+			);
+			const results = JSON.parse(run.stdout).runs[0].results;
+			assert.equal(results.length, 1);
+			const id = results[0].partialFingerprints.permissionCheck.split("/")[0];
+			const loc = results[0].locations[0].physicalLocation;
+			assert.equal(loc.artifactLocation.uri, "my%20policies/" + file);
+			assert.ok(text.split("\n")[loc.region.startLine - 1].includes(id));
+			assert.ok(loc.region.startLine > 1);
+		}
+	} finally {
+		rmSync(root, { recursive: true, force: true });
 	}
 });
 test("MCP supports initialization, discovery, evidence tools and sanitized errors", async () => {

@@ -5,12 +5,13 @@ import {
 	renameSync,
 	rmSync,
 } from "node:fs";
-import { resolve, dirname } from "node:path";
+import { resolve, dirname, relative, basename } from "node:path";
 import { parseArgs } from "node:util";
 import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline/promises";
 import {
-	loadConfig,
+	parseConfig,
+	requirementLines,
 	validate,
 	boundedRead,
 	isId,
@@ -25,7 +26,7 @@ import {
 	type Evidence,
 } from "../core/index.js";
 import { discover } from "../discovery/index.js";
-import { format } from "../reporting/index.js";
+import { format, type Contract } from "../reporting/index.js";
 import { html, serveDashboard } from "../dashboard/index.js";
 const help = `PermissionProof · Test every permission before you ship.
 
@@ -124,6 +125,7 @@ export async function main(argv: string[]) {
 		};
 		const emit = (value: string) =>
 			s("out") ? output(need("out"), value + "\n") : console.log(value);
+		let contract: Contract | undefined;
 		const readConfig = () => {
 			const defaults = [
 				"permissionproof.yml",
@@ -133,10 +135,25 @@ export async function main(argv: string[]) {
 			const file = s("config") ?? defaults.find(existsSync);
 			if (file === undefined)
 				throw Error(
-					"Contract not found. Looked for " + defaults.join(", ") +
-					". Run permissionproof init to create one.",
+					"Contract not found. Looked for " +
+						defaults.join(", ") +
+						". Run permissionproof init to create one.",
 				);
-			return readInput(file, loadConfig);
+			return readInput(file, (f) => {
+				const text = boundedRead(f, 2_000_000);
+				const path = resolve(f);
+				let root = dirname(path);
+				while (!existsSync(resolve(root, ".git")) && root !== dirname(root))
+					root = dirname(root);
+				if (!existsSync(resolve(root, ".git"))) root = process.cwd();
+				const rel = relative(root, path).split("\\").join("/");
+				const file = rel.startsWith("..") ? basename(f) : rel;
+				contract = {
+					file: file.split("/").map(encodeURIComponent).join("/"),
+					lines: requirementLines(text),
+				};
+				return parseConfig(text);
+			});
 		};
 		if (command === "help" || command === "--help" || values.help) {
 			console.log(help);
@@ -244,7 +261,10 @@ export async function main(argv: string[]) {
 				});
 				const code = gate(r, (s("fail-on") ?? "low") as Severity);
 				if (s("save"))
-					output(need("save"), JSON.stringify({ config, evidence }, null, 2));
+					output(
+						need("save"),
+						JSON.stringify({ config, evidence, contract }, null, 2),
+					);
 				if (values.verbose)
 					console.error(
 						"Evaluated " +
@@ -253,12 +273,18 @@ export async function main(argv: string[]) {
 							r.durationMs +
 							" ms",
 					);
-				emit(format(r, s("format") ?? "text"));
+				emit(format(r, s("format") ?? "text", contract));
 				process.exitCode = code;
 				return;
 			}
 			case "report":
-				emit(format(readRun(need("run")), s("format") ?? "text"));
+				emit(
+					format(
+						readRun(need("run")),
+						s("format") ?? "text",
+						JSON.parse(readInput(need("run"), boundedRead)).contract,
+					),
+				);
 				return;
 			case "explain": {
 				const items = readRun(need("run")).rows.filter(
