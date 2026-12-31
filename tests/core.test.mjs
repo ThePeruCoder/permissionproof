@@ -152,6 +152,92 @@ test("reject ambiguous and sensitive inputs before reporting", () => {
 	])
 		assert.throws(() => evaluate(cfg, { ...base, entries: bad }));
 });
+const validEntry = {
+	requirement: pos.id,
+	layer: "api",
+	observation: read(true, "allow"),
+};
+for (const [name, entry, message] of [
+	["non-object entry", "sample-private-value", "Expected an object"],
+	[
+		"missing requirement",
+		{ layer: "api", observation: validEntry.observation },
+		"Missing requirement",
+	],
+	[
+		"missing layer",
+		{ requirement: pos.id, observation: validEntry.observation },
+		"Missing layer",
+	],
+	[
+		"missing observation",
+		{ requirement: pos.id, layer: "api" },
+		"Missing observation",
+	],
+	[
+		"unexpected field",
+		{ ...validEntry, "sample-private-name": "sample-private-value" },
+		"Unexpected field",
+	],
+	[
+		"invalid requirement",
+		{ ...validEntry, requirement: "Sample Private Name" },
+		"Invalid requirement",
+	],
+	[
+		"unknown requirement",
+		{ ...validEntry, requirement: "sample-unmapped" },
+		"Unknown requirement",
+	],
+	["unmapped layer", { ...validEntry, layer: "databse" }, "Unmapped layer"],
+	[
+		"invalid observation",
+		{ ...validEntry, observation: { kind: "sample-kind" } },
+		"Invalid observation",
+	],
+	["duplicate entry", validEntry, "Duplicate requirement and layer"],
+])
+	test(`evidence identifies the entry for ${name}`, () => {
+		const evidence = evidenceFor(cfg, [validEntry, entry]);
+		assert.throws(() => evaluate(cfg, evidence), {
+			message: `Evidence entry 2: ${message}`,
+		});
+	});
+for (const [name, fields, message] of [
+	[
+		"unexpected envelope field",
+		{ "sample-private-name": "sample-private-value" },
+		"Invalid evidence envelope",
+	],
+	["invalid version", { version: 2 }, "Invalid evidence version"],
+	["invalid run", { run: "Sample Private Run" }, "Invalid evidence run"],
+	[
+		"non-array entries",
+		{ entries: "sample-private-value" },
+		"Invalid evidence entries",
+	],
+	[
+		"too many entries",
+		{ entries: Array(6001).fill(validEntry) },
+		"Invalid evidence entries",
+	],
+	[
+		"changed contract",
+		{ policy: digest({ ...cfg, project: "sample-other-project" }) },
+		"Evidence policy digest mismatch",
+	],
+	[
+		"timestamp without milliseconds",
+		{ timestamp: "2025-01-02T03:04:05Z" },
+		"Invalid evidence timestamp",
+	],
+	["invalid commit", { commit: "sample-branch" }, "Invalid evidence commit"],
+])
+	test(`evidence identifies ${name}`, () => {
+		assert.throws(() => evaluate(cfg, { ...evidenceFor(cfg, []), ...fields }), {
+			message,
+		});
+	});
 test("YAML and JSON enforce one reviewed schema", () => {
 	const c = structuredClone(cfg);
 	assert.equal(parseConfig(JSON.stringify(c)).project, c.project);
