@@ -235,3 +235,24 @@ test("MCP supports initialization, discovery, evidence tools and sanitized error
 	assert.equal(responses[4].error.code, -32601);
 	assert.ok(!p.stdout.includes("RAW_SECRET_SAMPLE"));
 });
+
+test("commands that do not run the shop write nothing to stderr", () => {
+	const d = mkdtempSync(join(tmpdir(), "permissionproof-stderr-"));
+	try {
+		const c = join(d, "policy.yml");
+		const a = join(d, "a.json");
+		invoke("init", "--yes", "--out", c);
+		invoke("test", "--demo", "corrected", "--save", a);
+		for (const args of [
+			["version"],
+			["validate", "--config", c],
+			["report", "--run", a],
+			["compare", "--before", a, "--after", a],
+		]) {
+			const { status, stderr } = invoke(...args);
+			assert.deepEqual([args[0], status, stderr], [args[0], 0, ""]);
+		}
+	} finally {
+		rmSync(d, { recursive: true, force: true });
+	}
+});

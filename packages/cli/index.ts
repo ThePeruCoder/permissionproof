@@ -27,7 +27,6 @@ import {
 import { discover } from "../discovery/index.js";
 import { format } from "../reporting/index.js";
 import { html, serveDashboard } from "../dashboard/index.js";
-import { demoConfig, runDemo } from "../../examples/shop/index.js";
 const help = `PermissionProof · Test every permission before you ship.
 
   init       Write an editable synthetic policy (interactive on a terminal)
@@ -169,6 +168,7 @@ export async function main(argv: string[]) {
 				return;
 			}
 			case "init": {
+				const { demoConfig } = await import("../../examples/shop/index.js");
 				const config = demoConfig();
 				config.project = "my-project";
 				config.environment = "local";
@@ -218,9 +218,14 @@ export async function main(argv: string[]) {
 					variant !== "regression"
 				)
 					throw Error("Unknown demo variant");
-				const demo = variant
-					? await runDemo(variant, process.env.GITHUB_SHA ?? null)
+				// The shop loads node:sqlite, which prints a warning.
+				const shop = variant
+					? await import("../../examples/shop/index.js")
 					: null;
+				const demo =
+					shop && variant
+						? await shop.runDemo(variant, process.env.GITHUB_SHA ?? null)
+						: null;
 				const config = demo?.config ?? readConfig();
 				const evidence: Evidence =
 					demo?.evidence ??
