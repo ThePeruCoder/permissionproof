@@ -94,9 +94,9 @@ The shop executes a rendered component, in-process REST handler and in-memory SQ
   <a href="https://github.com/jamalstingray" title="jamalstingray"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/jamalstingray.svg" width="40" height="40" alt="jamalstingray"/></a>
   <a href="https://github.com/claude" title="claude"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/claude.svg" width="40" height="40" alt="claude"/></a>
   <a href="https://github.com/durgeshmatam" title="durgeshmatam"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/durgeshmatam.svg" width="40" height="40" alt="durgeshmatam"/></a>
+  <a href="https://github.com/Viraj-Anand" title="Viraj-Anand"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/viraj-anand.svg" width="40" height="40" alt="Viraj-Anand"/></a>
   <a href="https://github.com/Ankitkumar1141" title="Ankitkumar1141"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/ankitkumar1141.svg" width="40" height="40" alt="Ankitkumar1141"/></a>
   <a href="https://github.com/Phoenix0531-sudo" title="Phoenix0531-sudo"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/phoenix0531-sudo.svg" width="40" height="40" alt="Phoenix0531-sudo"/></a>
   <a href="https://github.com/sar-kaar" title="sar-kaar"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/sar-kaar.svg" width="40" height="40" alt="sar-kaar"/></a>
-  <a href="https://github.com/Viraj-Anand" title="Viraj-Anand"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/viraj-anand.svg" width="40" height="40" alt="Viraj-Anand"/></a>
 </p>
 <!-- CONTRIBUTORS:END -->
