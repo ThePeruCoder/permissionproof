@@ -217,12 +217,16 @@ export function html(r: Report, previous?: Report) {
 }
 export function serveDashboard(page: string, port: number) {
 	const server = createServer((req, res) => {
+		const host = req.headers.host?.toLowerCase();
+		const localPort = req.socket.localPort;
 		if (
 			req.method !== "GET" ||
-			req.url !== "/" ||
-			req.headers.host !== "127.0.0.1:" + req.socket.localPort
+			req.url?.split("?", 1)[0] !== "/" ||
+			(host !== `127.0.0.1:${localPort}` && host !== `localhost:${localPort}`)
 		) {
-			res.writeHead(404).end();
+			res
+				.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" })
+				.end("Not found\n");
 			return;
 		}
 		res

@@ -115,7 +115,7 @@ export function format(r: Report, kind: string, contract?: Contract): string {
 											{
 												physicalLocation: {
 													artifactLocation: { uri: contract.file },
-													region: { startLine: contract.lines[x.id] ?? 1 },
+													region: { startLine: contract.lines?.[x.id] ?? 1 },
 												},
 											},
 										],

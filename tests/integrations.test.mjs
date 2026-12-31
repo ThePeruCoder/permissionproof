@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { once } from "node:events";
+import { get } from "node:http";
 import {
 	mkdtempSync,
 	writeFileSync,
@@ -17,6 +19,40 @@ import { demoConfig, runDemo } from "../dist/examples/shop/index.js";
 import { format, formats } from "../dist/packages/reporting/index.js";
 import { discover } from "../dist/packages/discovery/index.js";
 import { restRead } from "../dist/packages/adapters/index.js";
+import { serveDashboard } from "../dist/packages/dashboard/index.js";
+
+test("dashboard accepts only local hosts at its own port and root path", async (t) => {
+	const server = serveDashboard("local report", 0);
+	t.after(() => server.close());
+	await once(server, "listening");
+	const { port } = server.address();
+	const local = `localhost:${port}`;
+	for (const [host, path, status] of [
+		[`127.0.0.1:${port}`, "/", 200],
+		[local, "/", 200],
+		[local, "/?x=1", 200],
+		[`127.0.0.1:${port}`, "/?x=1", 200],
+		[`localhost.example:${port}`, "/", 404],
+		["localhost", "/", 404],
+		[`localhost:${port - 1}`, "/", 404],
+		[local, "/other?x=1", 404],
+		[local, "//other", 404],
+	]) {
+		const req = get({ host: "127.0.0.1", port, path, headers: { Host: host } });
+		const [res] = await once(req, "response");
+		let body = "";
+		for await (const chunk of res) body += chunk;
+		assert.equal(res.statusCode, status, host + path);
+		if (status === 200) {
+			assert.equal(body, "local report");
+			assert.equal(res.headers["cache-control"], "no-store");
+		} else {
+			assert.match(res.headers["content-type"], /^text\/plain/);
+			assert.match(body, /not found/i);
+			assert.doesNotMatch(body, /local report/);
+		}
+	}
+});
 test("JUnit preserves decision details, escaping and skipped checks", async () => {
 	const { report } = await runDemo("regression");
 	const failed = report.rows.find((row) => row.status === "failed");
@@ -79,6 +115,29 @@ test("REST observation rejects ambiguous bodies and service faults", async () =>
 		(await run(Response.json({ code: "denied" }, { status: 403 }))).decision,
 		"deny",
 	);
+});
+test("REST 404 denial needs explicit consent and a known fixture", async () => {
+	const run = (body, fixturePresent = true, options) =>
+		restRead(
+			Response.json(body, { status: 404 }),
+			fixturePresent,
+			(b) => b?.id === "fixture",
+			(b) => b?.code === "hidden",
+			options,
+		);
+	const hidden = { code: "hidden" };
+	const optIn = { denyOn404: true };
+	assert.equal((await run(hidden)).kind, "inconclusive");
+	assert.equal((await run(hidden, false, optIn)).kind, "inconclusive");
+	assert.equal((await run({}, true, optIn)).kind, "inconclusive");
+	assert.deepEqual(await run(hidden, true, optIn), {
+		kind: "read",
+		fixturePresent: true,
+		visible: false,
+		decision: "deny",
+	});
+	const leaked = await run({ id: "fixture" }, true, optIn);
+	assert.equal(leaked.visible, true);
 });
 test("missing inputs name only the supplied file or the default contracts", (t) => {
 	const dir = mkdtempSync(join(tmpdir(), "pp-missing-"));
@@ -199,7 +258,10 @@ test("discovery ignores executable hooks and secret files", () => {
 	}
 });
 test("SARIF results point at the line of the requirement", async () => {
-	const dir = mkdtempSync(join(tmpdir(), "pp-sarif-"));
+	const root = mkdtempSync(join(tmpdir(), "pp-sarif-"));
+	const dir = join(root, "my policies");
+	mkdirSync(dir);
+	mkdirSync(join(root, ".git"));
 	try {
 		const { config, evidence } = await runDemo("regression");
 		writeFileSync(join(dir, "ev.json"), JSON.stringify(evidence));
@@ -227,12 +289,12 @@ test("SARIF results point at the line of the requirement", async () => {
 			assert.equal(results.length, 1);
 			const id = results[0].partialFingerprints.permissionCheck.split("/")[0];
 			const loc = results[0].locations[0].physicalLocation;
-			assert.equal(loc.artifactLocation.uri, file);
+			assert.equal(loc.artifactLocation.uri, "my%20policies/" + file);
 			assert.ok(text.split("\n")[loc.region.startLine - 1].includes(id));
 			assert.ok(loc.region.startLine > 1);
 		}
 	} finally {
-		rmSync(dir, { recursive: true, force: true });
+		rmSync(root, { recursive: true, force: true });
 	}
 });
 test("MCP supports initialization, discovery, evidence tools and sanitized errors", async () => {

@@ -141,9 +141,15 @@ export async function main(argv: string[]) {
 				);
 			return readInput(file, (f) => {
 				const text = boundedRead(f, 2_000_000);
-				const rel = relative(process.cwd(), resolve(f)).split("\\").join("/");
+				const path = resolve(f);
+				let root = dirname(path);
+				while (!existsSync(resolve(root, ".git")) && root !== dirname(root))
+					root = dirname(root);
+				if (!existsSync(resolve(root, ".git"))) root = process.cwd();
+				const rel = relative(root, path).split("\\").join("/");
+				const file = rel.startsWith("..") ? basename(f) : rel;
 				contract = {
-					file: rel.startsWith("..") ? basename(f) : rel,
+					file: file.split("/").map(encodeURIComponent).join("/"),
 					lines: requirementLines(text),
 				};
 				return parseConfig(text);
