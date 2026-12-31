@@ -11,6 +11,7 @@ import {
 	rmSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
+import { stringify } from "yaml";
 import { join, resolve } from "node:path";
 import { checkPostgres } from "../examples/postgresql/test.mjs";
 import { checkGraphQL } from "../examples/graphql/test.mjs";
@@ -254,6 +255,46 @@ test("discovery ignores executable hooks and secret files", () => {
 		assert.ok(!JSON.stringify(scan).includes("private"));
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
+	}
+});
+test("SARIF results point at the line of the requirement", async () => {
+	const root = mkdtempSync(join(tmpdir(), "pp-sarif-"));
+	const dir = join(root, "my policies");
+	mkdirSync(dir);
+	mkdirSync(join(root, ".git"));
+	try {
+		const { config, evidence } = await runDemo("regression");
+		writeFileSync(join(dir, "ev.json"), JSON.stringify(evidence));
+		const files = {
+			"permissionproof.json": JSON.stringify(config, null, 2),
+			"permissionproof.yml": stringify(config),
+		};
+		for (const [file, text] of Object.entries(files)) {
+			writeFileSync(join(dir, file), text);
+			const run = spawnSync(
+				process.execPath,
+				[
+					cli,
+					"test",
+					"--config",
+					file,
+					"--evidence",
+					"ev.json",
+					"--format",
+					"sarif",
+				],
+				{ encoding: "utf8", cwd: dir },
+			);
+			const results = JSON.parse(run.stdout).runs[0].results;
+			assert.equal(results.length, 1);
+			const id = results[0].partialFingerprints.permissionCheck.split("/")[0];
+			const loc = results[0].locations[0].physicalLocation;
+			assert.equal(loc.artifactLocation.uri, "my%20policies/" + file);
+			assert.ok(text.split("\n")[loc.region.startLine - 1].includes(id));
+			assert.ok(loc.region.startLine > 1);
+		}
+	} finally {
+		rmSync(root, { recursive: true, force: true });
 	}
 });
 test("MCP supports initialization, discovery, evidence tools and sanitized errors", async () => {
