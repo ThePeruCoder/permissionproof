@@ -259,6 +259,82 @@ test("the CLI and bundled Action accept one leading UTF-8 BOM", async (t) => {
 	assert.equal(check().status, 2);
 	assert.equal(action().status, 2);
 });
+test("the bundled Action gives safe input errors in stderr and the job summary", async (t) => {
+	const dir = mkdtempSync(join(tmpdir(), "pp-action-errors-"));
+	t.after(() => rmSync(dir, { recursive: true, force: true }));
+	const { config, evidence } = await runDemo("corrected");
+	const summary = join(dir, "summary.md");
+	writeFileSync(join(dir, "policy.json"), JSON.stringify(config));
+	writeFileSync(join(dir, "evidence.json"), JSON.stringify(evidence));
+	writeFileSync(join(dir, "broken-policy.json"), '{"SYNTHETIC_PRIVATE_VALUE":');
+	writeFileSync(
+		join(dir, "broken-evidence.json"),
+		'{"SYNTHETIC_PRIVATE_VALUE":',
+	);
+	writeFileSync(
+		join(dir, "invalid-evidence.json"),
+		JSON.stringify({ ...evidence, commit: "SYNTHETIC_PRIVATE_VALUE" }),
+	);
+	for (const [overrides, message] of [
+		[
+			{ INPUT_CONFIG: "missing-policy.json" },
+			"PermissionProof input file is missing",
+		],
+		[
+			{ INPUT_EVIDENCE: "missing-evidence.json" },
+			"PermissionProof input file is missing",
+		],
+		[
+			{ INPUT_EVIDENCE: "../SYNTHETIC_PRIVATE_VALUE.json" },
+			"PermissionProof input path is outside the workspace",
+		],
+		[
+			{ INPUT_CONFIG: join(dir, "policy.json") },
+			"PermissionProof input path is outside the workspace",
+		],
+		[
+			{ INPUT_CONFIG: "broken-policy.json" },
+			"PermissionProof contract is invalid",
+		],
+		[
+			{ INPUT_EVIDENCE: "broken-evidence.json" },
+			"PermissionProof evidence is invalid",
+		],
+		[
+			{ INPUT_EVIDENCE: "invalid-evidence.json" },
+			"PermissionProof evidence is invalid",
+		],
+		[
+			{ GITHUB_SHA: "b".repeat(40) },
+			"PermissionProof evidence commit does not match GITHUB_SHA",
+		],
+	]) {
+		writeFileSync(summary, "");
+		const result = spawnSync(process.execPath, ["action/index.cjs"], {
+			encoding: "utf8",
+			env: {
+				...process.env,
+				GITHUB_WORKSPACE: dir,
+				GITHUB_SHA: "",
+				GITHUB_STEP_SUMMARY: summary,
+				INPUT_CONFIG: "policy.json",
+				INPUT_EVIDENCE: "evidence.json",
+				...overrides,
+			},
+		});
+		assert.equal(result.status, 2);
+		assert.equal(result.stderr.trim(), message);
+		assert.equal(result.stdout.trim(), "");
+		assert.equal(
+			readFileSync(summary, "utf8"),
+			`## PermissionProof\n\n${message}\n`,
+		);
+		assert.doesNotMatch(
+			result.stderr + result.stdout + readFileSync(summary, "utf8"),
+			/SYNTHETIC_PRIVATE_VALUE/,
+		);
+	}
+});
 test("discovery ignores executable hooks and secret files", () => {
 	const dir = mkdtempSync(join(tmpdir(), "pp-scan-"));
 	try {
