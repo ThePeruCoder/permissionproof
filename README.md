@@ -88,7 +88,7 @@ The shop executes a rendered component, in-process REST handler and in-memory SQ
 - [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [MIT license](LICENSE)
 
 <!-- CONTRIBUTORS:START -->
-<h2>Contributors <a href="https://github.com/uniqueopensource/permissionproof/graphs/contributors"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/count.svg" alt="8" height="20" align="top"/></a></h2>
+<h2>Contributors <a href="https://github.com/uniqueopensource/permissionproof/graphs/contributors"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/count.svg" alt="9" height="20" align="top"/></a></h2>
 <p>
   <a href="https://github.com/KPhanindraReddy" title="KPhanindraReddy"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/kphanindrareddy.svg" width="40" height="40" alt="KPhanindraReddy"/></a>
   <a href="https://github.com/claude" title="claude"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/claude.svg" width="40" height="40" alt="claude"/></a>
@@ -96,6 +96,7 @@ The shop executes a rendered component, in-process REST handler and in-memory SQ
   <a href="https://github.com/durgeshmatam" title="durgeshmatam"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/durgeshmatam.svg" width="40" height="40" alt="durgeshmatam"/></a>
   <a href="https://github.com/Ankitkumar1141" title="Ankitkumar1141"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/ankitkumar1141.svg" width="40" height="40" alt="Ankitkumar1141"/></a>
   <a href="https://github.com/Viraj-Anand" title="Viraj-Anand"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/viraj-anand.svg" width="40" height="40" alt="Viraj-Anand"/></a>
+  <a href="https://github.com/Murtuza-Chawala" title="Murtuza-Chawala"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/murtuza-chawala.svg" width="40" height="40" alt="Murtuza-Chawala"/></a>
   <a href="https://github.com/Phoenix0531-sudo" title="Phoenix0531-sudo"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/phoenix0531-sudo.svg" width="40" height="40" alt="Phoenix0531-sudo"/></a>
   <a href="https://github.com/sar-kaar" title="sar-kaar"><img src="https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/.github/contributors/sar-kaar.svg" width="40" height="40" alt="sar-kaar"/></a>
 </p>
