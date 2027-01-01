@@ -43,6 +43,8 @@ A **read** observation requires a known-present synthetic fixture, a decision an
 | `compare --before first.json --after next.json` | Reports introduced, persistent, resolved and no-longer-verifiable failures and coverage change. |
 | `doctor`, `version`, `--help` | Inspect the environment, package version or command help. |
 
+Use `test --max-age-seconds 3600` to accept evidence up to one hour old, including exactly one hour. The Action input is `max-age-seconds` and the equivalent core call is `evaluate(config, evidence, { maxAgeSeconds: 3600 })`. Supply a positive whole number of seconds or omit the limit to accept evidence of any age. All evaluations reject timestamps more than 60 seconds ahead of the local clock. Smaller clock differences into the future count as zero age. The text report and Action summary show the age at evaluation time, and JSON includes `evidenceAgeSeconds`. Stale or future evidence outside these limits is an input error (exit 2).
+
 Filter tests by role, resource or layer. `--fail-on` selects low, medium, high or critical. Exit 0 satisfies the configured gate. Exit 1 means a finding meets the threshold, 2 means invalid input or infrastructure failure, and 3 means incomplete evidence or an empty selection. Errors take priority over mismatches, which take priority over missing evidence. A skipped or otherwise incomplete selected check keeps CI from passing. A lower-severity finding can remain visible below the configured gate.
 
 Declared coverage = (passed + failed selected layer checks) / all declared layer checks. Pass rate = passed / (passed + failed), and is undefined with no decided checks. Severity counts group failed layers, so one requirement can contribute multiple findings. Duration is engine evaluation time. The CLI reports four severity counts separately. Compare matches requirement, layer, mapping, actor, role, resource, action, relationship and expectation. A removed or untested failure remains unverified.
@@ -70,6 +72,7 @@ steps:
     with:
       config: permissionproof.json
       evidence: evidence.json
+      max-age-seconds: 3600
       fail-on: high
 ```
 
