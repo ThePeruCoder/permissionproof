@@ -26,6 +26,7 @@ import {
 	gate,
 	remediation,
 	type Evidence,
+	type Filters,
 } from "../core/index.js";
 import { discover } from "../discovery/index.js";
 import { format, type Contract } from "../reporting/index.js";
@@ -47,6 +48,7 @@ const help = `PermissionProof · Test every permission before you ship.
   test --config policy.yml --evidence observations.json [--save run.json]
   test --demo corrected|regression [--role customer] [--resource orders]
   test --layer frontend|api|database --fail-on low|medium|high|critical
+  test --min-coverage 75   Opt in to partial coverage (percent, >0–100; all mismatches fail)
   report --run run.json --format html --out report.html
   dashboard --run run.json [--before earlier.json] [--port 4173]
   compare --before first.json --after next.json
@@ -72,6 +74,7 @@ const opts = {
 	id: "string",
 	demo: "string",
 	"fail-on": "string",
+	"min-coverage": "string",
 	help: "boolean",
 	yes: "boolean",
 	ci: "boolean",
@@ -123,7 +126,26 @@ function readInput<T>(file: string, read: (path: string) => T): T {
 export function readRun(file: string) {
 	const data = JSON.parse(readInput(file, boundedRead));
 	if (!data || typeof data !== "object") throw Error("Invalid run bundle");
-	return evaluate(validate(data.config), data.evidence);
+	return evaluate(
+		validate(data.config),
+		data.evidence,
+		data.minimumCoverage === undefined ? {} : readFilters(data.filters),
+		data.minimumCoverage,
+	);
+}
+function readFilters(value: unknown): Filters {
+	if (value === undefined) return {};
+	if (
+		!value ||
+		typeof value !== "object" ||
+		Array.isArray(value) ||
+		Object.entries(value).some(
+			([key, val]) =>
+				!["role", "resource", "layer"].includes(key) || typeof val !== "string",
+		)
+	)
+		throw Error("Invalid saved run filters");
+	return value as Filters;
 }
 export async function main(argv: string[]) {
 	try {
@@ -180,6 +202,8 @@ export async function main(argv: string[]) {
 			console.log(help);
 			return;
 		}
+		if (s("min-coverage") !== undefined && command !== "test")
+			throw Error("--min-coverage applies only to test");
 		switch (command) {
 			case "mcp": {
 				const { serve } = await import("../../integrations/mcp/index.js");
@@ -278,16 +302,35 @@ export async function main(argv: string[]) {
 					!["frontend", "api", "database"].includes(need("layer"))
 				)
 					throw Error("Unknown layer");
-				const r = evaluate(config, evidence, {
+				const min = s("min-coverage");
+				if (min !== undefined && !/^\d+(?:\.\d+)?$/.test(min))
+					throw Error(
+						"--min-coverage must be a percentage greater than 0 and at most 100",
+					);
+				const minimumCoverage =
+					min === undefined ? undefined : Number(min) / 100;
+				const filters = {
 					role: s("role"),
 					resource: s("resource"),
 					layer: s("layer"),
-				});
+				};
+				const r = evaluate(config, evidence, filters, minimumCoverage);
 				const code = gate(r, (s("fail-on") ?? "low") as Severity);
 				if (s("save"))
 					output(
 						need("save"),
-						JSON.stringify({ config, evidence, contract }, null, 2),
+						JSON.stringify(
+							{
+								config,
+								evidence,
+								contract,
+								...(minimumCoverage === undefined
+									? {}
+									: { minimumCoverage, filters }),
+							},
+							null,
+							2,
+						),
 					);
 				if (values.verbose)
 					console.error(
