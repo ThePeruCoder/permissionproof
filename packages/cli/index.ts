@@ -6,6 +6,7 @@ import {
 	rmSync,
 } from "node:fs";
 import { resolve, dirname, relative, basename } from "node:path";
+import { Document, isMap, isScalar } from "yaml";
 import { parseArgs } from "node:util";
 import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline/promises";
@@ -15,6 +16,7 @@ import {
 	validate,
 	boundedRead,
 	isId,
+	type Config,
 	type Severity,
 } from "../config/index.js";
 import {
@@ -76,6 +78,25 @@ const opts = {
 	"no-color": "boolean",
 	verbose: "boolean",
 } as const;
+function yamlTemplate(config: Config) {
+	const doc = new Document(config);
+	const notes: Record<string, string> = {
+		version: "Contract format version.",
+		project: "Use the same project ID across environments.",
+		environment: "Name the environment these permissions apply to.",
+		identities: "Define synthetic actors with their role, tenant and session.",
+		requirements: "Describe what each actor may do and which layers must enforce it.",
+	};
+	if (isMap(doc.contents)) {
+		for (const { key } of doc.contents.items) {
+			if (isScalar(key) && notes[String(key.value)]) {
+				key.commentBefore = " " + notes[String(key.value)];
+			}
+		}
+	}
+	return doc.toString();
+}
+
 function output(file: string, content: string, exclusive = false) {
 	mkdirSync(dirname(resolve(file)), { recursive: true });
 	if (exclusive) {
@@ -205,7 +226,10 @@ export async function main(argv: string[]) {
 					}
 				}
 				const file = s("out") ?? "permissionproof.json";
-				output(file, JSON.stringify(config, null, 2) + "\n", true);
+				const content = /\.ya?ml$/i.test(file)
+					? yamlTemplate(config)
+					: JSON.stringify(config, null, 2) + "\n";
+				output(file, content, true);
 				console.log(
 					"Created policy template. Review every example assumption.",
 				);

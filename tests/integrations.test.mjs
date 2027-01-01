@@ -11,7 +11,7 @@ import {
 	rmSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { stringify } from "yaml";
+import { parse, stringify } from "yaml";
 import { join, resolve } from "node:path";
 import { checkPostgres } from "../examples/postgresql/test.mjs";
 import { checkGraphQL } from "../examples/graphql/test.mjs";
@@ -164,6 +164,31 @@ test("missing inputs name only the supplied file or the default contracts", (t) 
 	assert.match(missing(...args), /data\.json/);
 	assert.match(missing("report", "--run", "old.json"), /old\.json/);
 });
+test("init writes commented YAML or the original JSON template", () => {
+	const dir = mkdtempSync(join(tmpdir(), "pp-init-"));
+	try {
+		const expected = demoConfig();
+		expected.project = "my-project";
+		expected.environment = "local";
+		for (const extension of ["yml", "yaml", "json"]) {
+			const file = join(dir, "policy." + extension);
+			assert.equal(invoke("init", "--yes", "--out", file).status, 0);
+			const text = readFileSync(file, "utf8");
+			if (extension === "json") {
+				assert.equal(text, JSON.stringify(expected, null, 2) + "\n");
+			} else {
+				for (const key of Object.keys(expected)) {
+					assert.match(text, new RegExp("^# .+\\n" + key + ":", "m"));
+				}
+				assert.deepEqual(parse(text), expected);
+			}
+			assert.equal(invoke("validate", "--config", file).status, 0);
+		}
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
 test("CLI commands operate on actual runs; exports retain semantics", async () => {
 	const dir = mkdtempSync(join(tmpdir(), "pp-"));
 	try {
