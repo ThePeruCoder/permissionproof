@@ -11,7 +11,6 @@ Declare what an actor may do once, and see the evidence for each layer side by s
 [![npm version](https://img.shields.io/npm/v/permissionproof?logo=npm&logoColor=white&label=npm&color=CB3837)](https://www.npmjs.com/package/permissionproof)
 [![Docker pulls](https://img.shields.io/docker/pulls/uniqueoss/permissionproof?logo=docker&logoColor=white&label=docker%20pulls&color=2496ED)](https://hub.docker.com/r/uniqueoss/permissionproof)
 [![CI](https://github.com/uniqueopensource/permissionproof/actions/workflows/ci.yml/badge.svg)](https://github.com/uniqueopensource/permissionproof/actions/workflows/ci.yml)
-[![GitHub stars](https://img.shields.io/github/stars/uniqueopensource/permissionproof?logo=github&label=stars&color=F5B301)](https://github.com/uniqueopensource/permissionproof/stargazers)
 [![License](https://img.shields.io/badge/license-MIT-2EA44F)](LICENSE)
 
 </div>
