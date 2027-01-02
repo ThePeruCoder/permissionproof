@@ -255,7 +255,15 @@ export function evaluate(
 	policy: Config,
 	input: Evidence,
 	filters: Filters & { maxAgeSeconds?: number } = {},
+	minimumCoverage?: number,
 ) {
+	if (
+		minimumCoverage !== undefined &&
+		(!Number.isFinite(minimumCoverage) ||
+			minimumCoverage <= 0 ||
+			minimumCoverage > 1)
+	)
+		throw Error("Minimum coverage must be greater than 0 and at most 100%");
 	const start = performance.now(),
 		config = validate(policy),
 		{ observations, evidenceAgeSeconds } = indexEvidence(
@@ -316,6 +324,7 @@ export function evaluate(
 		severity,
 		passRate: decided ? counts.passed / decided : null,
 		coverage: decided / declared,
+		...(minimumCoverage === undefined ? {} : { minimumCoverage }),
 		durationMs: Math.round((performance.now() - start) * 100) / 100,
 		rows,
 	};
@@ -328,13 +337,16 @@ export function gate(report: Report, threshold: Severity = "low") {
 		report.rows.some(
 			(r) =>
 				r.status === "failed" &&
-				levels.indexOf(r.severity) >= levels.indexOf(threshold),
+				(report.minimumCoverage !== undefined ||
+					levels.indexOf(r.severity) >= levels.indexOf(threshold)),
 		)
 	)
 		return 1;
 	if (
 		!report.selected ||
-		report.rows.some((r) => !["failed", "passed"].includes(r.status))
+		(report.minimumCoverage === undefined
+			? report.rows.some((r) => !["failed", "passed"].includes(r.status))
+			: report.coverage < report.minimumCoverage)
 	)
 		return 3;
 	return 0;

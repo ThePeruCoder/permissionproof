@@ -230,6 +230,100 @@ test("CLI commands operate on actual runs; exports retain semantics", async () =
 		rmSync(dir, { recursive: true, force: true });
 	}
 });
+test("minimum declared coverage is opt-in and preserves evidence and gate priority", async (t) => {
+	const dir = mkdtempSync(join(tmpdir(), "pp-coverage-"));
+	t.after(() => rmSync(dir, { recursive: true, force: true }));
+	const { config, evidence } = await runDemo("corrected");
+	const regression = (await runDemo("regression")).evidence;
+	const policy = join(dir, "policy.json"),
+		input = join(dir, "evidence.json"),
+		run = join(dir, "run.json");
+	writeFileSync(policy, JSON.stringify(config));
+	const write = (value) => writeFileSync(input, JSON.stringify(value));
+	const check = (...args) =>
+		invoke("test", "--config", policy, "--evidence", input, ...args);
+	const partial = { ...evidence, entries: evidence.entries.slice(0, 10) };
+	write(partial);
+	assert.equal(evidence.entries.length, 25);
+	assert.equal(check().status, 3);
+	const atGoal = check("--min-coverage", "40", "--save", run);
+	assert.equal(atGoal.status, 0, atGoal.stderr);
+	assert.match(atGoal.stdout, /Coverage goal: 40% · Current: 40% · goal met/);
+	assert.match(atGoal.stdout, /15 undecided/);
+	const report = JSON.parse(
+		invoke("report", "--run", run, "--format", "json").stdout,
+	);
+	assert.equal(report.coverage, 0.4);
+	assert.equal(report.minimumCoverage, 0.4);
+	assert.equal(report.counts.inconclusive, 15);
+	assert.match(
+		invoke("report", "--run", run, "--format", "markdown").stdout,
+		/Coverage goal: 40%/,
+	);
+	assert.match(
+		invoke("report", "--run", run, "--format", "html").stdout,
+		/Goal 40% \(met\)/,
+	);
+	assert.equal(check("--min-coverage", "40.01").status, 3);
+	assert.equal(check("--min-coverage", "39.99").status, 0);
+	assert.equal(check("--min-coverage", "100").status, 3);
+	for (const invalid of [
+		"",
+		"0",
+		"-1",
+		"101",
+		"NaN",
+		"Infinity",
+		"1e2",
+		"0x64",
+		" ",
+	])
+		assert.equal(check("--min-coverage", invalid).status, 2, invalid);
+	assert.equal(check("--min-coverage").status, 2);
+	write(evidence);
+	assert.equal(check("--min-coverage", "100").status, 0);
+	assert.equal(check("--layer", "api").status, 0);
+	assert.equal(
+		check("--layer", "api", "--min-coverage", "100", "--save", run).status,
+		3,
+	);
+	const filtered = JSON.parse(
+		invoke("report", "--run", run, "--format", "json").stdout,
+	);
+	assert.ok(filtered.selected > 0 && filtered.selected < 25);
+	assert.equal(filtered.coverage, filtered.selected / 25);
+	assert.equal(filtered.minimumCoverage, 1);
+	assert.equal(check("--role", "none", "--min-coverage", "1").status, 3);
+	write({ ...evidence, entries: [] });
+	assert.equal(check("--min-coverage", "1").status, 3);
+	write(regression);
+	assert.equal(check("--fail-on", "critical").status, 0);
+	assert.equal(check("--min-coverage", "1", "--fail-on", "critical").status, 1);
+	const mismatch = regression.entries.find(
+		(entry, i) =>
+			JSON.stringify(entry.observation) !==
+			JSON.stringify(evidence.entries[i].observation),
+	);
+	assert.ok(mismatch);
+	write({ ...regression, entries: [mismatch] });
+	assert.equal(check("--min-coverage", "100").status, 1);
+	const other = evidence.entries.find(
+		(entry) =>
+			entry.requirement !== mismatch.requirement ||
+			entry.layer !== mismatch.layer,
+	);
+	write({
+		...regression,
+		entries: [
+			mismatch,
+			{ ...other, observation: { kind: "infrastructure-error" } },
+		],
+	});
+	assert.equal(check("--min-coverage", "1").status, 2);
+	write({ ...partial, policy: "bad-digest" });
+	assert.equal(check("--min-coverage", "1").status, 2);
+});
+
 test("the CLI and bundled Action accept one leading UTF-8 BOM", async (t) => {
 	const dir = mkdtempSync(join(tmpdir(), "pp-bom-"));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));

@@ -167,7 +167,14 @@ export function html(r: Report, previous?: Report) {
 		metric(
 			"Policy coverage",
 			percent(r.coverage),
-			"Decided / declared checks",
+			"Decided / declared checks" +
+				(r.minimumCoverage === undefined
+					? ""
+					: " · Goal " +
+						Number((r.minimumCoverage * 100).toPrecision(15)) +
+						"% (" +
+						(r.coverage >= r.minimumCoverage ? "met" : "not met") +
+						")"),
 		) +
 		'</div><div class="panels"><section><h2>Check outcomes</h2><div class="stack" role="img" aria-label="Check outcome distribution">' +
 		bars +

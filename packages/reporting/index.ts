@@ -16,6 +16,17 @@ export interface Contract {
 	lines: Record<string, number>;
 }
 export function format(r: Report, kind: string, contract?: Contract): string {
+	const goal =
+		r.minimumCoverage === undefined
+			? []
+			: [
+					"Coverage goal: " +
+						Number((r.minimumCoverage * 100).toPrecision(15)) +
+						"% · Current: " +
+						Number((r.coverage * 100).toPrecision(15)) +
+						"% · " +
+						(r.coverage >= r.minimumCoverage ? "goal met" : "below goal"),
+				];
 	switch (kind) {
 		case "html":
 			return html(r);
@@ -174,6 +185,7 @@ export function format(r: Report, kind: string, contract?: Contract): string {
 					" selected / " +
 					r.declared +
 					" declared",
+				...goal,
 				"",
 				"| Requirement | Layer | Expected | Observed | Status |",
 				"|---|---|---|---|---|",
@@ -218,6 +230,7 @@ export function format(r: Report, kind: string, contract?: Contract): string {
 					" declared   " +
 					Math.round(r.coverage * 100) +
 					"% coverage",
+				...goal,
 				"",
 				...r.rows
 					.filter((x) => x.status !== "passed")
