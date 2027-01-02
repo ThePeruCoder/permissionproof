@@ -357,3 +357,36 @@ test("cross-layer grouping, threshold, comparison and changed scope", async () =
 		);
 	assert.ok(remediation(after.rows[0]).length > 20);
 });
+
+test("evidence age limits include the boundary and preserve digest and incomplete checks", (t) => {
+	const now = Date.UTC(2026, 0, 1);
+	t.mock.timers.enable({ apis: ["Date"], now });
+	const evidence = evidenceFor(cfg, []);
+	const atAge = (ms) => ({
+		...evidence,
+		timestamp: new Date(now - ms).toISOString(),
+	});
+	const options = { maxAgeSeconds: 3600 };
+	assert.throws(
+		() => evaluate(cfg, atAge(3600001), options),
+		/3600\.001 seconds.*3600 seconds/,
+	);
+	const report = evaluate(cfg, atAge(3600000), options);
+	assert.equal(report.evidenceAgeSeconds, 3600);
+	assert.equal(gate(report), 3);
+	assert.equal(gate(evaluate(cfg, atAge(365 * 86400000))), 3);
+	assert.equal(evaluate(cfg, atAge(-60000), options).evidenceAgeSeconds, 0);
+	assert.throws(
+		() => evaluate(cfg, atAge(-60001)),
+		/60\.001 seconds in the future/,
+	);
+	assert.throws(
+		() => evaluate(cfg, { ...atAge(3600001), policy: "wrong" }, options),
+		/policy digest mismatch/,
+	);
+	for (const maxAgeSeconds of [0, -1, 1.5, NaN, Infinity, 2 ** 53])
+		assert.throws(
+			() => evaluate(cfg, evidence, { maxAgeSeconds }),
+			/max-age-seconds/,
+		);
+});

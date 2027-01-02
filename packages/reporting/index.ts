@@ -204,6 +204,7 @@ export function format(r: Report, kind: string, contract?: Contract): string {
 			return [
 				"PermissionProof  /  " + r.project + "  /  " + r.environment,
 				r.run + "   " + r.timestamp,
+				`Evidence age: ${r.evidenceAgeSeconds} seconds`,
 				"",
 				r.counts.passed +
 					" passed   " +

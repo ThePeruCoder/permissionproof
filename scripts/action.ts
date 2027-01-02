@@ -5,7 +5,12 @@ import {
 	boundedRead,
 	type Severity,
 } from "../packages/config/index.js";
-import { evaluate, gate } from "../packages/core/index.js";
+import {
+	evaluate,
+	EvidenceAgeError,
+	gate,
+	parseMaxAgeSeconds,
+} from "../packages/core/index.js";
 const messages = {
 	missing: "PermissionProof input file is missing",
 	outside: "PermissionProof input path is outside the workspace",
@@ -36,6 +41,7 @@ function validateInput<T>(kind: "contract" | "evidence", fn: () => T): T {
 	try {
 		return fn();
 	} catch (error) {
+		if (error instanceof EvidenceAgeError) throw error;
 		throw new InputError(missing(error) ? "missing" : kind);
 	}
 }
@@ -66,7 +72,11 @@ try {
 	const config = validateInput("contract", () => loadConfig(configPath));
 	const evidencePath = local("EVIDENCE");
 	const r = validateInput("evidence", () =>
-		evaluate(config, JSON.parse(boundedRead(evidencePath))),
+		evaluate(config, JSON.parse(boundedRead(evidencePath)), {
+			maxAgeSeconds: parseMaxAgeSeconds(
+				process.env["INPUT_MAX-AGE-SECONDS"] || undefined,
+			),
+		}),
 	);
 	if (process.env.GITHUB_SHA && r.commit !== process.env.GITHUB_SHA)
 		throw new InputError("commit");
@@ -75,6 +85,8 @@ try {
 		"## PermissionProof",
 		"",
 		r.project + " · " + r.environment,
+		"",
+		`Evidence age: ${r.evidenceAgeSeconds} seconds`,
 		"",
 		r.counts.passed +
 			" passed · " +
@@ -106,8 +118,8 @@ try {
 	process.exitCode = code;
 } catch (error) {
 	const message =
-		error instanceof InputError
-			? messages[error.kind]
+		error instanceof InputError || error instanceof EvidenceAgeError
+			? error.message
 			: "PermissionProof could not validate the configured workspace inputs";
 	console.error(message);
 	if (process.env.GITHUB_STEP_SUMMARY) {

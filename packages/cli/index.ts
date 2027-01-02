@@ -24,6 +24,7 @@ import {
 	evaluate,
 	evidenceFor,
 	gate,
+	parseMaxAgeSeconds,
 	remediation,
 	type Evidence,
 } from "../core/index.js";
@@ -44,7 +45,7 @@ const help = `PermissionProof · Test every permission before you ship.
   doctor     Check the current Node runtime and working directory
   version    Show package version
 
-  test --config policy.yml --evidence observations.json [--save run.json]
+  test --config policy.yml --evidence observations.json [--max-age-seconds 3600] [--save run.json]
   test --demo corrected|regression [--role customer] [--resource orders]
   test --layer frontend|api|database --fail-on low|medium|high|critical
   report --run run.json --format html --out report.html
@@ -72,6 +73,7 @@ const opts = {
 	id: "string",
 	demo: "string",
 	"fail-on": "string",
+	"max-age-seconds": "string",
 	help: "boolean",
 	yes: "boolean",
 	ci: "boolean",
@@ -279,6 +281,7 @@ export async function main(argv: string[]) {
 				)
 					throw Error("Unknown layer");
 				const r = evaluate(config, evidence, {
+					maxAgeSeconds: parseMaxAgeSeconds(s("max-age-seconds")),
 					role: s("role"),
 					resource: s("resource"),
 					layer: s("layer"),
