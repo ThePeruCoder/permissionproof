@@ -43,6 +43,8 @@ A **read** observation requires a known-present synthetic fixture, a decision an
 | `compare --before first.json --after next.json` | Reports introduced, persistent, resolved and no-longer-verifiable failures and coverage change. |
 | `doctor`, `version`, `--help` | Inspect the environment, package version or command help. |
 
+Use `test --max-age-seconds 3600` to accept evidence up to one hour old, including exactly one hour. The Action input is `max-age-seconds` and the equivalent core call is `evaluate(config, evidence, { maxAgeSeconds: 3600 })`. Supply a positive whole number of seconds or omit the limit to accept evidence of any age. All evaluations reject timestamps more than 60 seconds ahead of the local clock. Smaller clock differences into the future count as zero age. The text report and Action summary show the age at evaluation time, and JSON includes `evidenceAgeSeconds`. Stale or future evidence outside these limits is an input error (exit 2).
+
 Filter tests by role, resource or layer. `--fail-on` selects low, medium, high or critical. Exit 0 satisfies the configured gate. Exit 1 means a finding meets the threshold, 2 means invalid input or infrastructure failure, and 3 means incomplete evidence or an empty selection. Errors take priority over mismatches, which take priority over missing evidence. A skipped or otherwise incomplete selected check keeps CI from passing. A lower-severity finding can remain visible below the configured gate.
 
 For gradual adoption, explicitly set a minimum declared coverage percentage, for example `permissionproof test --config policy.yml --evidence observations.json --min-coverage 75` (greater than 0 and at most 100). Without this option, the existing strict selected-check gate is unchanged. At or above the goal, undecided selected checks may remain, but they stay undecided in the report; passing this gate is not proof of full verification. In this mode **every observed mismatch fails** (exit 1 regardless of `--fail-on`); infrastructure errors or invalid evidence still return 2, and an empty selection or insufficient declared coverage returns 3. Filters never reduce the declared denominator. Text, Markdown, JSON and HTML reports show the coverage goal and actual coverage; saving a minimum-coverage run preserves the goal and filters when reporting it later. JSON expresses both coverage values as fractions from 0 to 1.
@@ -72,6 +74,7 @@ steps:
     with:
       config: permissionproof.json
       evidence: evidence.json
+      max-age-seconds: 3600
       fail-on: high
 ```
 

@@ -24,6 +24,7 @@ import {
 	evaluate,
 	evidenceFor,
 	gate,
+	parseMaxAgeSeconds,
 	remediation,
 	type Evidence,
 	type Filters,
@@ -45,7 +46,7 @@ const help = `PermissionProof · Test every permission before you ship.
   doctor     Check the current Node runtime and working directory
   version    Show package version
 
-  test --config policy.yml --evidence observations.json [--save run.json]
+  test --config policy.yml --evidence observations.json [--max-age-seconds 3600] [--save run.json]
   test --demo corrected|regression [--role customer] [--resource orders]
   test --layer frontend|api|database --fail-on low|medium|high|critical
   test --min-coverage 75   Opt in to partial coverage (percent, >0–100; all mismatches fail)
@@ -74,6 +75,7 @@ const opts = {
 	id: "string",
 	demo: "string",
 	"fail-on": "string",
+	"max-age-seconds": "string",
 	"min-coverage": "string",
 	help: "boolean",
 	yes: "boolean",
@@ -314,7 +316,13 @@ export async function main(argv: string[]) {
 					resource: s("resource"),
 					layer: s("layer"),
 				};
-				const r = evaluate(config, evidence, filters, minimumCoverage);
+				const maxAgeSeconds = parseMaxAgeSeconds(s("max-age-seconds"));
+				const r = evaluate(
+					config,
+					evidence,
+					{ ...filters, maxAgeSeconds },
+					minimumCoverage,
+				);
 				const code = gate(r, (s("fail-on") ?? "low") as Severity);
 				if (s("save"))
 					output(
