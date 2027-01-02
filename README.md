@@ -1,10 +1,56 @@
-# <img src="assets/permissionproof.svg" alt="" width="32" align="center"> PermissionProof
+<div align="center">
 
-**Test every permission before you ship.** A local-first authorization contract checker from Unique Open Sources. Declare what an actor may do once, and see the evidence for each application layer side by side.
+<h1><img src="assets/permissionproof.svg" width="34" alt=""> PermissionProof</h1>
+
+**Test every permission before you ship.**
+
+Declare what an actor may do once, and see the evidence for each layer side by side.
+
+[MIT license](LICENSE) · [PermissionProof install options](https://uniqueoss.com/#permissionproof-packages)
+
+[![npm version](https://img.shields.io/npm/v/permissionproof?logo=npm&logoColor=white&label=npm&color=CB3837)](https://www.npmjs.com/package/permissionproof)
+[![Docker pulls](https://img.shields.io/docker/pulls/uniqueoss/permissionproof?logo=docker&logoColor=white&label=docker%20pulls&color=2496ED)](https://hub.docker.com/r/uniqueoss/permissionproof)
+[![CI](https://github.com/uniqueopensource/permissionproof/actions/workflows/ci.yml/badge.svg)](https://github.com/uniqueopensource/permissionproof/actions/workflows/ci.yml)
+[![GitHub stars](https://img.shields.io/github/stars/uniqueopensource/permissionproof?logo=github&label=stars&color=F5B301)](https://github.com/uniqueopensource/permissionproof/stargazers)
+[![License](https://img.shields.io/badge/license-MIT-2EA44F)](LICENSE)
+
+</div>
+
+**npx (Node.js)**
+
+```sh
+npx permissionproof test --demo corrected
+```
+
+**Windows (PowerShell)**
+
+```powershell
+irm https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/install.ps1 | iex
+```
+
+**Windows (Command Prompt)**
+
+```bat
+powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/install.ps1 | iex"
+```
+
+**macOS and Linux (Terminal)**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/uniqueopensource/permissionproof/main/install.sh | sh
+```
+
+Works on a computer without Node.js or Python. Everything it needs comes along. Run it again any time to update.
+
+Then run it. If the command is not found, open a new terminal window first.
+
+```sh
+permissionproof test --demo corrected
+```
+
+A local-first authorization contract checker from Unique Open Sources. Declare what an actor may do once, and see the evidence for each application layer side by side.
 
 A customer should be able to read an order they own. In the included shop, the regression fixture removes that permission from the API. The interface still shows the order and the database still returns it. PermissionProof points to the API row for `owner-read`.
-
-[![Docker pulls](https://img.shields.io/docker/pulls/uniqueoss/permissionproof?logo=docker&logoColor=white&label=docker%20pulls&color=2496ED)](https://hub.docker.com/r/uniqueoss/permissionproof) [![CI](https://github.com/uniqueopensource/permissionproof/actions/workflows/ci.yml/badge.svg)](https://github.com/uniqueopensource/permissionproof/actions/workflows/ci.yml) · [MIT license](LICENSE) · [PermissionProof install options](https://uniqueoss.com/#permissionproof-packages)
 
 ## Install the developer preview
 
